@@ -430,6 +430,153 @@ export default function Home() {
 
 
 
+      {/* Featured Live Showcase Section: AgentHub AI Workspace */}
+      <section className="py-24 md:py-32 bg-zinc-900 text-white relative overflow-hidden border-t border-zinc-800/80 px-6 md:px-12">
+        <div className="pointer-events-none absolute -right-40 top-1/4 h-96 w-96 rounded-full bg-violet-500/10 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -left-40 bottom-1/4 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl" aria-hidden="true" />
+
+        <div className="max-w-6xl mx-auto relative">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-16">
+            <motion.div
+              initial="initial"
+              whileInView="whileInView"
+              variants={FADE_UP}
+              className="max-w-2xl"
+            >
+              <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-violet-300 mb-5">
+                <Sparkles size={13} className="text-violet-300" />
+                Dự Án Mới Nhất · Multi-Agent AI Workspace
+              </div>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif leading-tight text-white mb-4">
+                AgentHub AI Workspace
+              </h2>
+              <p className="text-base sm:text-lg text-zinc-300 leading-relaxed">
+                Không gian làm việc AI đa tác tử hợp nhất đội ngũ 6+ Trợ lý AI phòng ban, Kho tri thức RAG tiếng Việt, Trình xuất báo cáo Word/Excel trực tiếp và Chat nội bộ tích hợp phê duyệt Webhook 2 chiều bảo mật HMAC-SHA256.
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial="initial"
+              whileInView="whileInView"
+              variants={FADE_UP}
+              className="flex flex-wrap items-center gap-3"
+            >
+              <Link
+                to="/projects/agent-hub"
+                className="group inline-flex items-center gap-2 rounded-full bg-amber-500 px-6 py-3 text-sm font-semibold text-zinc-950 transition-all hover:bg-amber-400 hover:shadow-lg hover:shadow-amber-500/20"
+              >
+                <span>Xem Case Study Chi Tiết</span>
+                <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+              <a
+                href="https://agenthub.nguyentronghuu.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-800/80 px-5 py-3 text-sm font-medium text-zinc-200 transition-all hover:border-zinc-500 hover:text-white"
+              >
+                <span>Mở AgentHub</span>
+                <ExternalLink size={14} />
+              </a>
+            </motion.div>
+          </div>
+
+          {/* Interactive Browser Showcase Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.7 }}
+              className="lg:col-span-7 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-zinc-800/80 bg-zinc-900/90 px-4 py-2.5">
+                <div className="flex items-center space-x-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-500/80 inline-block" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/80 inline-block" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80 inline-block" />
+                </div>
+                <div className="text-[11px] text-zinc-400 font-medium">
+                  agenthub.nguyentronghuu.com · Không gian làm việc & Chat nội bộ
+                </div>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">● Online</span>
+              </div>
+              <img
+                src="/images/agenthub-workspace.png"
+                alt="Không gian làm việc AgentHub và Chat nội bộ"
+                width="800"
+                height="450"
+                loading="lazy"
+                className="w-full h-auto object-cover"
+              />
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              className="lg:col-span-5 flex flex-col gap-6"
+            >
+              <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-xl">
+                <div className="border-b border-zinc-800/80 bg-zinc-900/90 px-4 py-2 text-[11px] text-zinc-400 font-medium">
+                  Split-Screen Document Reader · Xuất Word (.docx) & Excel (.xlsx)
+                </div>
+                <img
+                  src="/images/agenthub-reader.png"
+                  alt="Trình đọc và xuất báo cáo Word/Excel trực tiếp trên AgentHub"
+                  width="600"
+                  height="338"
+                  loading="lazy"
+                  className="w-full h-auto object-cover"
+                />
+              </div>
+
+              <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-xl">
+                <div className="border-b border-zinc-800/80 bg-zinc-900/90 px-4 py-2 text-[11px] text-zinc-400 font-medium">
+                  Kho tri thức RAG tiếng Việt · Phân quyền theo phòng ban
+                </div>
+                <img
+                  src="/images/agenthub-knowledge.png"
+                  alt="Kho tri thức RAG phân quyền phòng ban trên AgentHub"
+                  width="600"
+                  height="338"
+                  loading="lazy"
+                  className="w-full h-auto object-cover"
+                />
+              </div>
+            </motion.div>
+          </div>
+
+          {/* 4 Pillars of AgentHub */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-5">
+              <div className="text-violet-300 font-serif text-lg mb-2">🤖 6+ Trợ lý Phòng ban</div>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Tích hợp sẵn Agent Tổng hợp, Nhân sự, Kinh doanh, Nội dung, Kế toán, Kỹ thuật kèm bộ nhớ dự án xuyên suốt.
+              </p>
+            </div>
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-5">
+              <div className="text-violet-300 font-serif text-lg mb-2">💬 Chat Nội Bộ @Agent</div>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Mời tới 5 AI Agent vào chung nhóm chat nội bộ, triệu hồi bằng @mention và phê duyệt tác vụ 2 chiều HMAC-SHA256.
+              </p>
+            </div>
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-5">
+              <div className="text-violet-300 font-serif text-lg mb-2">📚 Kho Tri Thức RAG</div>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Chỉ mục đảo tiếng Việt trong RAM cho PDF, Word, Excel; phân quyền chặt chẽ theo từng phòng ban.
+              </p>
+            </div>
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-5">
+              <div className="text-violet-300 font-serif text-lg mb-2">⚡ Pool Bridge Đa Tài Khoản</div>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Cân bằng tải & Failover tự động qua nhiều phiên ChatGPT Web & Claude Pro/Max, tiết kiệm 70–85% chi phí.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Latest Blog Posts Section */}
       <section className="py-24 md:py-32 bg-white px-6 md:px-12">
         <div className="max-w-6xl mx-auto">
