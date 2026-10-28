@@ -130,7 +130,7 @@ export default function Settings() {
   const [title, setTitle] = useState('Senior AI Agent Engineer');
   const [email, setEmail] = useState('nguyentronghuu1905@gmail.com');
   const [bio, setBio] = useState('Chuyên gia xây dựng hệ thống tự động hóa và AI Agent đa nền tảng, giúp doanh nghiệp tối ưu nguồn lực và mở rộng quy mô kinh doanh không giới hạn.');
-  const [avatar, setAvatar] = useState('https://cdn.phototourl.com/free/2026-05-06-91632c77-a912-4327-9ae1-09b5b48abb43.png');
+  const [avatar, setAvatar] = useState('/avatar.webp');
   const [isUploading, setIsUploading] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -174,7 +174,8 @@ export default function Settings() {
         setTitle(profileData.value.title || '');
         setEmail(profileData.value.email || '');
         setBio(profileData.value.bio || '');
-        setAvatar(profileData.value.avatar || '');
+        const savedAvatar = profileData.value.avatar;
+        setAvatar(savedAvatar && !savedAvatar.includes('phototourl.com') ? savedAvatar : '/avatar.webp');
       }
 
       // Fetch permission settings

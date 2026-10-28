@@ -158,7 +158,7 @@ export default function Home() {
             <div className="absolute -inset-3 rounded-tr-[5rem] rounded-bl-[5rem] border border-amber-300/60" aria-hidden="true" />
             <div className="relative aspect-[3/4] overflow-hidden rounded-bl-[4.5rem] rounded-tr-[4.5rem] bg-zinc-100 shadow-xl shadow-zinc-900/10">
               <img 
-                src="https://cdn.phototourl.com/free/2026-05-06-91632c77-a912-4327-9ae1-09b5b48abb43.png" 
+                src="/avatar.webp" 
                 alt="Nguyễn Trọng Hữu - Chuyên gia tư vấn và phát triển giải pháp Web, App, AI"
                 width="340" height="453"
                 fetchPriority="high"

@@ -162,7 +162,7 @@ export default function About() {
           <div className="w-full max-w-[350px] lg:max-w-[400px] mx-auto">
              <div className="aspect-[3/4] rounded-xl overflow-hidden bg-zinc-100 relative shadow-xl">
                <img 
-                 src="https://cdn.phototourl.com/free/2026-05-06-91632c77-a912-4327-9ae1-09b5b48abb43.png" 
+                 src="/avatar.webp" 
                  alt="Nguyễn Trọng Hữu - Chuyên gia Công nghệ & AI Automation" 
                  width="400" height="533"
                  className="w-full h-full object-cover hover:scale-105 transition-all duration-700"
