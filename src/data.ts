@@ -774,47 +774,4 @@ export const PROJECTS_DATA = [
   }
 ];
 
-export const FADE_UP = {
-  initial: { opacity: 0, y: 30 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-100px" },
-  transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
-};
-
-export const STAGGER = {
-  initial: { opacity: 0 },
-  whileInView: { opacity: 1 },
-  viewport: { once: true, margin: "-100px" },
-  transition: { staggerChildren: 0.15 }
-};
-
-export const STAGGER_ITEM = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] }
-};
-
-export const SOCIAL_LINKS = [
-  {
-    name: "Facebook",
-    url: "https://www.facebook.com/nguyen.trong.huu.838820/?locale=vi_VN",
-    type: "external"
-  },
-  {
-    name: "Zalo",
-    url: "https://zalo.me/0845555851",
-    type: "external"
-  },
-  {
-    name: "0845555851",
-    url: "tel:0845555851",
-    type: "phone"
-  },
-  {
-    name: "nguyentronghuu1905@gmail.com",
-    url: "mailto:nguyentronghuu1905@gmail.com",
-    type: "email"
-  }
-];
-
-export const COPYRIGHT_TEXT = `© ${new Date().getFullYear()} Nguyễn Trọng Hữu. Mọi quyền được bảo lưu.`;
+export { FADE_UP, STAGGER, STAGGER_ITEM, SOCIAL_LINKS, COPYRIGHT_TEXT } from './constants';

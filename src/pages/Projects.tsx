@@ -74,7 +74,7 @@ export default function Projects() {
         <p className="text-xs md:text-sm font-bold text-zinc-500 uppercase tracking-widest mb-6 md:mb-8">
           Tuyển tập Dự án
         </p>
-        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif text-zinc-900 leading-[1.1] tracking-tight mb-6 md:mb-8">
+        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif text-zinc-900 leading-[1.16] md:leading-[1.12] tracking-tight text-balance mb-6 md:mb-8">
           Sản phẩm thực, <br className="hidden md:block" />
           <span className="italic text-zinc-500 font-light">giá trị thực.</span>
         </h1>

@@ -1,11 +1,11 @@
 import React, { useEffect, useState, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Menu, X, Facebook, Sun, Moon, ArrowUpRight, Phone, MessageCircle, Mail } from 'lucide-react';
-import Lenis from 'lenis';
-import { Toaster } from 'react-hot-toast';
-import { SOCIAL_LINKS, COPYRIGHT_TEXT } from './data';
+import { SOCIAL_LINKS } from './constants';
 import logoUrl from './assets/images/logo3.webp';
+
+// Lazy-load Toaster off the critical path
+const LazyToaster = React.lazy(() => import('react-hot-toast').then((m) => ({ default: m.Toaster })));
 
 // Eager: Home (LCP page - must load instantly)
 import Home from './pages/Home';
@@ -40,14 +40,18 @@ const Settings = React.lazy(() => import('./pages/admin/Settings'));
 
 function Layout() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [hasPassedHeroCta, setHasPassedHeroCta] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      const y = window.scrollY;
+      setIsScrolled(y > 50);
+      setHasPassedHeroCta(y > 320);
     };
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -56,8 +60,9 @@ function Layout() {
   const isAdminRoute = location.pathname.startsWith('/admin');
   const phoneLink = SOCIAL_LINKS.find((link) => link.type === 'phone');
   const zaloLink = SOCIAL_LINKS.find((link) => link.name === 'Zalo');
-  const showMobileContactBar = !isContactPage && !isMetaAdsPage && !isMobileMenuOpen;
+  const showMobileContactBar = hasPassedHeroCta && !isContactPage && !isMetaAdsPage && !isMobileMenuOpen;
   const navLinkTone = isContactPage && !isScrolled ? 'hover:text-white' : 'hover:text-zinc-900 dark:hover:text-white';
+  const activeNavTone = isContactPage && !isScrolled ? 'text-white' : 'text-zinc-950 dark:text-white';
   const navUnderlineTone = isContactPage && !isScrolled ? 'bg-white' : 'bg-zinc-900 dark:bg-white';
 
   // Use useEffect to scroll to top on path change
@@ -70,33 +75,61 @@ function Layout() {
     setIsMobileMenuOpen(false);
   }, [location.pathname]);
 
-  // Initialize Lenis Smooth Scroll (ignored for admin routes)
+  // Lazily initialize Lenis Smooth Scroll on idle desktop fine-pointer devices only
   useEffect(() => {
     if (isAdminRoute) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
 
-    const lenisInstance = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 1.05,
-    });
+    let isCancelled = false;
+    let rafId: number | null = null;
+    let lenisInstance: any = null;
+    let idleHandle: number | null = null;
 
-    let rafId: number;
-    function raf(time: number) {
-      lenisInstance.raf(time);
-      rafId = requestAnimationFrame(raf);
+    const initLenis = async () => {
+      try {
+        const { default: Lenis } = await import('lenis');
+        if (isCancelled) return;
+        lenisInstance = new Lenis({
+          duration: 1.2,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          orientation: 'vertical',
+          gestureOrientation: 'vertical',
+          smoothWheel: true,
+          wheelMultiplier: 1.05,
+        });
+
+        const raf = (time: number) => {
+          lenisInstance.raf(time);
+          rafId = requestAnimationFrame(raf);
+        };
+        rafId = requestAnimationFrame(raf);
+        (window as any).lenis = lenisInstance;
+      } catch (e) {
+        console.warn('Lenis initialization skipped:', e);
+      }
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      idleHandle = window.requestIdleCallback(() => { void initLenis(); }, { timeout: 2000 });
+    } else {
+      idleHandle = window.setTimeout(() => { void initLenis(); }, 1500);
     }
-    rafId = requestAnimationFrame(raf);
-
-    (window as any).lenis = lenisInstance;
 
     return () => {
-      cancelAnimationFrame(rafId);
-      lenisInstance.destroy();
-      (window as any).lenis = null;
+      isCancelled = true;
+      if (idleHandle !== null) {
+        if (typeof window.cancelIdleCallback === 'function') {
+          window.cancelIdleCallback(idleHandle);
+        } else {
+          window.clearTimeout(idleHandle);
+        }
+      }
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (lenisInstance) {
+        lenisInstance.destroy();
+        (window as any).lenis = null;
+      }
     };
   }, [isAdminRoute]);
 
@@ -182,7 +215,7 @@ function Layout() {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col w-full max-w-full overflow-x-hidden ${showMobileContactBar ? 'pb-24 md:pb-0' : ''}`}>
+    <div className={`min-h-screen flex flex-col w-full max-w-full overflow-x-hidden ${!isContactPage && !isMetaAdsPage ? 'pb-24 md:pb-0' : ''}`}>
       {/* Navigation */}
       {!isMetaAdsPage && (
         <nav
@@ -202,8 +235,9 @@ function Layout() {
               src={logoUrl} 
               alt="Hữu Logo" 
               width="152"
-              height="46"
-              className="h-[46px] w-[152px] object-contain transition-transform duration-300 transform group-hover:scale-[1.02] origin-left" 
+              height="38"
+              decoding="async"
+              className="h-[38px] w-[152px] object-contain transition-transform duration-300 transform group-hover:scale-[1.02] origin-left" 
               style={{
                 filter: theme === 'dark' || isMobileMenuOpen || (isContactPage && !isScrolled) ? 'invert(1) brightness(1.5)' : 'contrast(1.05)',
                 mixBlendMode: theme === 'dark' || isMobileMenuOpen || (isContactPage && !isScrolled) ? 'screen' : 'multiply'
@@ -211,19 +245,19 @@ function Layout() {
             />
           </Link>
           <div className={`hidden md:flex items-center gap-6 text-sm font-medium ${isContactPage && !isScrolled ? 'text-zinc-400' : 'text-zinc-500'}`}>
-            <Link to="/about" className={`relative group transition-colors py-1 ${navLinkTone} ${location.pathname === '/about' ? 'text-zinc-900' : ''}`}>
+            <Link to="/about" className={`relative group transition-colors py-1 ${navLinkTone} ${location.pathname === '/about' ? activeNavTone : ''}`}>
               <span>Giới thiệu</span>
               <span className={`absolute bottom-0 left-0 h-[1.5px] ${navUnderlineTone} transition-all duration-300 ${location.pathname === '/about' ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
             </Link>
-            <Link to="/services" className={`relative group transition-colors py-1 ${navLinkTone} ${location.pathname === '/services' ? 'text-zinc-900' : ''}`}>
+            <Link to="/services" className={`relative group transition-colors py-1 ${navLinkTone} ${location.pathname === '/services' ? activeNavTone : ''}`}>
               <span>Dịch vụ</span>
               <span className={`absolute bottom-0 left-0 h-[1.5px] ${navUnderlineTone} transition-all duration-300 ${location.pathname === '/services' ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
             </Link>
-            <Link to="/projects" className={`relative group transition-colors py-1 ${navLinkTone} ${location.pathname === '/projects' ? 'text-zinc-900' : ''}`}>
+            <Link to="/projects" className={`relative group transition-colors py-1 ${navLinkTone} ${location.pathname === '/projects' ? activeNavTone : ''}`}>
               <span>Dự án</span>
               <span className={`absolute bottom-0 left-0 h-[1.5px] ${navUnderlineTone} transition-all duration-300 ${location.pathname === '/projects' ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
             </Link>
-            <Link to="/blog" className={`relative group transition-colors py-1 ${navLinkTone} ${location.pathname.startsWith('/blog') ? 'text-zinc-900' : ''}`}>
+            <Link to="/blog" className={`relative group transition-colors py-1 ${navLinkTone} ${location.pathname.startsWith('/blog') ? activeNavTone : ''}`}>
               <span>Bài viết</span>
               <span className={`absolute bottom-0 left-0 h-[1.5px] ${navUnderlineTone} transition-all duration-300 ${location.pathname.startsWith('/blog') ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
             </Link>
@@ -276,105 +310,67 @@ function Layout() {
           </div>
         </div>
 
-        <AnimatePresence>
-          {isMobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="fixed inset-0 z-40 bg-zinc-950/95 backdrop-blur-xl flex flex-col justify-between pt-32 pb-12 px-8 overflow-y-auto md:hidden"
-            >
-              <motion.div 
-                className="flex flex-col mt-4"
-                initial="hidden"
-                animate="visible"
-                exit="hidden"
-                variants={{
-                  hidden: { opacity: 0 },
-                  visible: {
-                    opacity: 1,
-                    transition: {
-                      staggerChildren: 0.1,
-                      delayChildren: 0.1
-                    }
-                  }
-                }}
-              >
-                {[
-                  { path: '/', label: 'Trang chủ', num: '01' },
-                  { path: '/about', label: 'Giới thiệu', num: '02' },
-                  { path: '/services', label: 'Dịch vụ', num: '03' },
-                  { path: '/projects', label: 'Dự án', num: '04' },
-                  { path: '/blog', label: 'Bài viết', num: '05' },
-                ].map((item) => (
-                  <motion.div 
-                    key={item.num}
-                    variants={{ 
-                      hidden: { x: -30, opacity: 0 }, 
-                      visible: { x: 0, opacity: 1, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } } 
-                    }}
-                    className="border-b border-white/10 last:border-0"
-                  >
-                    <Link 
-                      to={item.path} 
-                      className="py-5 flex items-baseline justify-between group"
-                    >
-                      <span className="text-3xl sm:text-4xl font-serif text-white group-hover:text-amber-500 transition-colors">
-                        {item.label}
-                      </span>
-                      <span className="text-xs sm:text-sm font-mono text-zinc-600 group-hover:text-amber-500/50 transition-colors">
-                        {item.num}
-                      </span>
-                    </Link>
-                  </motion.div>
-                ))}
-
-                <motion.div
-                  variants={{
-                    hidden: { y: 20, opacity: 0 },
-                    visible: { y: 0, opacity: 1, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } }
-                  }}
-                  className="pt-8"
+        {isMobileMenuOpen && (
+          <div className="fixed inset-0 z-40 bg-zinc-950/95 backdrop-blur-xl flex flex-col justify-between pt-32 pb-12 px-8 overflow-y-auto md:hidden animate-fade-in">
+            <div className="flex flex-col mt-4">
+              {[
+                { path: '/', label: 'Trang chủ', num: '01' },
+                { path: '/about', label: 'Giới thiệu', num: '02' },
+                { path: '/services', label: 'Dịch vụ', num: '03' },
+                { path: '/projects', label: 'Dự án', num: '04' },
+                { path: '/blog', label: 'Bài viết', num: '05' },
+              ].map((item) => (
+                <div
+                  key={item.num}
+                  className="border-b border-white/10 last:border-0"
                 >
                   <Link
-                    to="/contact"
-                    className="group flex min-h-14 w-full items-center justify-between rounded-full bg-amber-400 px-6 py-4 text-zinc-950 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                    to={item.path}
+                    className="py-5 flex items-baseline justify-between group"
                   >
-                    <span className="text-base font-semibold">Nhận tư vấn dự án</span>
-                    <ArrowUpRight size={20} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <span className="text-3xl sm:text-4xl font-serif text-white group-hover:text-amber-500 transition-colors">
+                      {item.label}
+                    </span>
+                    <span className="text-xs sm:text-sm font-mono text-zinc-600 group-hover:text-amber-500/50 transition-colors">
+                      {item.num}
+                    </span>
                   </Link>
-                </motion.div>
-              </motion.div>
+                </div>
+              ))}
 
-            </motion.div>
-          )}
-        </AnimatePresence>
+              <div className="pt-8">
+                <Link
+                  to="/contact"
+                  className="group flex min-h-14 w-full items-center justify-between rounded-full bg-amber-400 px-6 py-4 text-zinc-950 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                >
+                  <span className="text-base font-semibold">Nhận tư vấn dự án</span>
+                  <ArrowUpRight size={20} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
       </nav>
       )}
 
       <main className="flex-1">
         <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-6 h-6 border-2 border-zinc-300 border-t-zinc-900 rounded-full animate-spin" /></div>}>
-          <AnimatePresence mode="wait">
-            <motion.div key={location.pathname} className="h-full">
-              <Routes location={location}>
-                <Route path="/" element={<Home />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/services" element={<Services />} />
-                <Route path="/services/:slug" element={<ServiceDetail />} />
-                <Route path="/projects" element={<Projects />} />
-                <Route path="/projects/:slug" element={<ProjectDetail />} />
-                <Route path="/blog" element={<BlogList />} />
-                <Route path="/blog/:slug" element={<BlogPost />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/privacy" element={<LegalPage variant="privacy" />} />
-                <Route path="/terms" element={<LegalPage variant="terms" />} />
-                <Route path="/editorial-policy" element={<LegalPage variant="editorial" />} />
-                <Route path="/meta_ads" element={<MetaAds />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </motion.div>
-          </AnimatePresence>
+          <Routes location={location}>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/services" element={<Services />} />
+            <Route path="/services/:slug" element={<ServiceDetail />} />
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/projects/:slug" element={<ProjectDetail />} />
+            <Route path="/blog" element={<BlogList />} />
+            <Route path="/blog/:slug" element={<BlogPost />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/privacy" element={<LegalPage variant="privacy" />} />
+            <Route path="/terms" element={<LegalPage variant="terms" />} />
+            <Route path="/editorial-policy" element={<LegalPage variant="editorial" />} />
+            <Route path="/meta_ads" element={<MetaAds />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
         </Suspense>
       </main>
 
@@ -387,6 +383,10 @@ function Layout() {
                   <img 
                     src={logoUrl} 
                     alt="Hữu Logo" 
+                    width="162"
+                    height="40"
+                    loading="lazy"
+                    decoding="async"
                     className="h-10 w-auto object-contain origin-left" 
                     style={{ 
                       filter: theme === 'dark' ? 'invert(1) brightness(1.5)' : 'contrast(1.05)', 
@@ -448,68 +448,75 @@ function Layout() {
         </footer>
       )}
 
-      <AnimatePresence>
-        {showMobileContactBar && (
-          <motion.aside
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 24 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-3 z-40 rounded-2xl border border-zinc-200 bg-white/95 p-2 shadow-2xl shadow-zinc-950/20 backdrop-blur-xl md:hidden"
-            style={{ bottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
-            aria-label="Liên hệ nhanh"
-          >
-            <div className="grid grid-cols-[0.8fr_0.8fr_1.4fr] items-stretch gap-1">
-              {phoneLink && (
-                <a
-                  href={phoneLink.url}
-                  className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 text-[10px] font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                  aria-label={`Gọi ${phoneLink.name}`}
-                >
-                  <Phone size={18} strokeWidth={1.8} />
-                  <span>Gọi điện</span>
-                </a>
-              )}
-              {zaloLink && (
-                <a
-                  href={zaloLink.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 text-[10px] font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                  aria-label="Nhắn tin qua Zalo"
-                >
-                  <MessageCircle size={18} strokeWidth={1.8} />
-                  <span>Zalo</span>
-                </a>
-              )}
-              <Link
-                to="/contact"
-                className="group flex min-h-12 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-3 text-xs font-semibold text-white transition-colors hover:bg-amber-500 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:bg-white dark:text-zinc-950"
+      {showMobileContactBar && (
+        <aside
+          className="fixed inset-x-3 z-40 rounded-2xl border border-zinc-200 bg-white/95 p-2 shadow-2xl shadow-zinc-950/20 backdrop-blur-xl md:hidden animate-fade-in"
+          style={{ bottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
+          aria-label="Liên hệ nhanh"
+        >
+          <div className="grid grid-cols-[0.8fr_0.8fr_1.4fr] items-stretch gap-1">
+            {phoneLink && (
+              <a
+                href={phoneLink.url}
+                className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 text-[10px] font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                aria-label={`Gọi ${phoneLink.name}`}
               >
-                <span>Nhận tư vấn</span>
-                <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-            </div>
-          </motion.aside>
-        )}
-      </AnimatePresence>
+                <Phone size={18} strokeWidth={1.8} />
+                <span>Gọi điện</span>
+              </a>
+            )}
+            {zaloLink && (
+              <a
+                href={zaloLink.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 text-[10px] font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                aria-label="Nhắn tin qua Zalo"
+              >
+                <MessageCircle size={18} strokeWidth={1.8} />
+                <span>Zalo</span>
+              </a>
+            )}
+            <Link
+              to="/contact"
+              className="group flex min-h-12 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-3 text-xs font-semibold text-white transition-colors hover:bg-amber-500 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:bg-white dark:text-zinc-950"
+            >
+              <span>Nhận tư vấn</span>
+              <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
+        </aside>
+      )}
     </div>
   );
 }
 
 export default function App() {
+  const [showToaster, setShowToaster] = useState(false);
+
+  useEffect(() => {
+    if (typeof window.requestIdleCallback === 'function') {
+      const handle = window.requestIdleCallback(() => setShowToaster(true), { timeout: 2500 });
+      return () => window.cancelIdleCallback(handle);
+    }
+    const handle = window.setTimeout(() => setShowToaster(true), 2000);
+    return () => window.clearTimeout(handle);
+  }, []);
+
   return (
     <Router>
-      <Toaster position="bottom-right" toastOptions={{
-        className: 'text-sm font-medium rounded-xl border border-zinc-200 shadow-xl shadow-black/5',
-        style: {
-          background: '#fff',
-          color: '#09090b',
-        },
-      }} />
-      <MotionConfig reducedMotion="user">
-        <Layout />
-      </MotionConfig>
+      {showToaster && (
+        <Suspense fallback={null}>
+          <LazyToaster position="bottom-right" toastOptions={{
+            className: 'text-sm font-medium rounded-xl border border-zinc-200 shadow-xl shadow-black/5',
+            style: {
+              background: '#fff',
+              color: '#09090b',
+            },
+          }} />
+        </Suspense>
+      )}
+      <Layout />
     </Router>
   );
 }

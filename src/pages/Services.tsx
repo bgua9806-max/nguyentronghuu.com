@@ -202,7 +202,7 @@ export default function Services() {
           </motion.p>
           <motion.h1
             variants={STAGGER_ITEM} 
-            className="text-4xl md:text-6xl lg:text-7xl font-serif text-zinc-900 leading-[1.1] tracking-tight mb-8"
+            className="text-4xl md:text-6xl lg:text-7xl font-serif text-zinc-900 leading-[1.16] md:leading-[1.12] tracking-tight text-balance mb-8"
           >
             Giải quyết bài toán <br className="hidden md:block"/>
             bằng <span className="italic text-zinc-500">công nghệ.</span>

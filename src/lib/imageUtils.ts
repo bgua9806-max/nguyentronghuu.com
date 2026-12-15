@@ -1,10 +1,19 @@
+const LOCAL_WEBP_MAP: Record<string, string> = {
+  '/images/agenthub-cover.png': '/images/agenthub-cover.webp',
+  '/images/worktree-cover.png': '/images/worktree-cover.webp',
+};
+
 /**
- * Optimize Supabase Storage image URL with automatic resizing & format conversion.
+ * Optimize Supabase Storage and known local PNG cover URLs.
  * Converts /storage/v1/object/public/ → /storage/v1/render/image/public/ with params.
  */
 export function optimizeImageUrl(url: string, width: number = 800, quality: number = 75): string {
+  if (!url) return url;
+  if (LOCAL_WEBP_MAP[url]) {
+    return LOCAL_WEBP_MAP[url];
+  }
   if (import.meta.env.VITE_ENABLE_SUPABASE_TRANSFORM === 'true') {
-    if (!url || !url.includes('supabase.co/storage/v1/object/public/')) return url;
+    if (!url.includes('supabase.co/storage/v1/object/public/')) return url;
     return url.replace(
       '/storage/v1/object/public/',
       '/storage/v1/render/image/public/'

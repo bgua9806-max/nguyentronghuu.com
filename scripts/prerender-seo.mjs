@@ -289,8 +289,12 @@ const renderSeoContent = (page, allPages) => {
 
 const renderPage = (baseHtml, page, allPages) => {
   const staticContent = renderSeoContent(page, allPages);
+  let html = cleanBaseHead(baseHtml);
+  if (page.route !== '/') {
+    html = html.replace(/\s*<link[^>]*href="\/avatar\.webp"[^>]*>/i, '');
+  }
 
-  return cleanBaseHead(baseHtml)
+  return html
     .replace('</head>', `${buildHead(page)}\n  </head>`)
     .replace(/<!-- Noscript fallback for search engine crawlers -->[\s\S]*?<\/noscript>/i, '')
     .replace('<div id="root"></div>', `<div id="root"><div id="app-loading" aria-hidden="true"><div class="app-loader"><div class="app-loader-ring"></div><div class="app-loader-dot"></div></div></div>${staticContent}</div>`);

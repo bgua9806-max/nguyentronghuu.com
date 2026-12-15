@@ -197,7 +197,7 @@ export default function About() {
             className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12"
           >
             {[
-              { label: "Năm kinh nghiệm", value: "8+" },
+              { label: "Năm kinh nghiệm", value: "5+" },
               { label: "Dự án thành công", value: "50+" },
               { label: "ROI trung bình", value: "300%" },
               { label: "Đối tác chiến lược", value: "20+" }

@@ -69,7 +69,7 @@ export default function MetaAds() {
             {/* Title Section */}
             <motion.div variants={FADE_UP} className="mb-12">
               <h2 className="text-[10px] md:text-xs font-bold text-zinc-500 uppercase tracking-widest mb-4">Premium AI Skill</h2>
-              <h1 className="text-4xl md:text-6xl font-serif text-zinc-900 leading-[1.1] tracking-tight mb-6">
+              <h1 className="text-4xl md:text-6xl font-serif text-zinc-900 leading-[1.16] md:leading-[1.12] tracking-tight text-balance mb-6">
                 Meta Ads Analyzer
               </h1>
               <p className="text-[15px] md:text-lg text-zinc-600 leading-relaxed font-light">
