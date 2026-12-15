@@ -23,8 +23,13 @@
 
 @layer base {
   html {
+    color-scheme: light;
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   :focus-visible {
@@ -39,7 +44,6 @@
   /* Global dark mode styling overrides */
   .dark body {
     @apply bg-zinc-950 text-zinc-50 selection:bg-amber-500 selection:text-zinc-950;
-    color-scheme: dark;
   }
 
   .dark .bg-white {

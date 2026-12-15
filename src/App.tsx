@@ -124,11 +124,36 @@ function Layout() {
       } else {
         root.classList.remove('dark');
       }
-      localStorage.setItem('theme', theme);
     } catch (e) {
-      console.warn('Failed to update theme classes or localStorage:', e);
+      console.warn('Failed to update theme classes:', e);
     }
   }, [theme, isAdminRoute]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      try {
+        if (!localStorage.getItem('theme')) {
+          setTheme(e.matches ? 'dark' : 'light');
+        }
+      } catch {
+        setTheme(e.matches ? 'dark' : 'light');
+      }
+    };
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    try {
+      localStorage.setItem('theme', nextTheme);
+    } catch (e) {
+      console.warn('Failed to save theme to localStorage:', e);
+    }
+  };
 
   if (isAdminRoute) {
     return (
@@ -215,7 +240,7 @@ function Layout() {
             </Link>
             
             <button 
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              onClick={toggleTheme}
               className={`flex items-center justify-center p-1 ml-2 rounded-full transition-colors cursor-pointer ${
                 isContactPage && !isScrolled ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-zinc-950 dark:hover:text-white'
               }`}
@@ -228,7 +253,7 @@ function Layout() {
 
           <div className="flex items-center space-x-3 md:hidden">
             <button 
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              onClick={toggleTheme}
               className={`p-2 rounded-full transition-colors cursor-pointer ${
                 isMobileMenuOpen || (isContactPage && !isScrolled) ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-zinc-950 dark:hover:text-white'
               }`}

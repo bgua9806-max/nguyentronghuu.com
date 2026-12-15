@@ -586,6 +586,7 @@ export const PROJECTS_DATA = [
   {
     id: 11,
     title: "FourLand CRM 3D: Hệ thống Quản trị BĐS Trực quan",
+    slug: "fourland-crm-3d",
     category: "Web App / PropTech / 3D CRM",
     img: "https://img.youtube.com/vi/D4aL51eg7k0/maxresdefault.jpg",
     year: "2026",

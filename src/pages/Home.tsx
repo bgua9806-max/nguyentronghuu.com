@@ -1,94 +1,77 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUpRight, ArrowRight, Loader2, Play, Pause, Volume2, VolumeX, Maximize2, Sparkles, Video, ExternalLink } from 'lucide-react';
-import { STAGGER, STAGGER_ITEM, FADE_UP } from '../data';
+import { ArrowUpRight, ArrowRight, Loader2 } from 'lucide-react';
+import { STAGGER, STAGGER_ITEM, FADE_UP, PROJECTS_DATA } from '../data';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import homeAiWorkflowPortrait from '../assets/images/home-ai-workflow-portrait.webp';
 import { optimizeImageUrl } from '../lib/imageUtils';
 
+const FALLBACK_FEATURED_PROJECTS = PROJECTS_DATA
+  .filter((p): p is typeof p & { slug: string } => Boolean((p as { slug?: string }).slug))
+  .slice(0, 3)
+  .map((p) => ({
+    id: p.id,
+    title: p.title,
+    slug: (p as { slug: string }).slug,
+    category: p.category,
+    year: p.year,
+    cover_image: p.img,
+    seo_description: p.description,
+  }));
+
 export default function Home() {
   const [latestPosts, setLatestPosts] = useState<any[]>([]);
+  const [featuredProjects, setFeaturedProjects] = useState<any[]>(FALLBACK_FEATURED_PROJECTS);
   const [isLoading, setIsLoading] = useState(true);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [isMuted, setIsMuted] = useState(true);
-  const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const handlePlay = () => setIsPlaying(true);
-    const handlePause = () => setIsPlaying(false);
-    video.addEventListener('play', handlePlay);
-    video.addEventListener('pause', handlePause);
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          video.play().catch(() => {});
-        } else {
-          video.pause();
-        }
-      },
-      { threshold: 0.25 }
-    );
-
-    observer.observe(video);
-
-    return () => {
-      observer.disconnect();
-      video.removeEventListener('play', handlePlay);
-      video.removeEventListener('pause', handlePause);
-    };
-  }, []);
-
-  const togglePlay = () => {
-    if (!videoRef.current) return;
-    if (isPlaying) {
-      videoRef.current.pause();
-    } else {
-      videoRef.current.play().catch(() => {});
-    }
-  };
-
-  const toggleMute = () => {
-    if (!videoRef.current) return;
-    videoRef.current.muted = !isMuted;
-    setIsMuted(!isMuted);
-  };
-
-  const toggleFullscreen = () => {
-    if (!videoRef.current) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    } else {
-      videoRef.current.requestFullscreen().catch(() => {});
-    }
-  };
-
-  useEffect(() => {
-    const fetchLatestPosts = async () => {
+    const fetchHomepageData = async () => {
       try {
         // Lazy-load Supabase to keep it off the critical path
         const { supabase } = await import('../lib/supabase');
-        const { data, error } = await supabase
-          .from('posts')
-          .select('*')
-          .eq('status', 'published')
-          .order('created_at', { ascending: false })
-          .limit(3);
-          
-        if (error) throw error;
-        setLatestPosts(data || []);
+        const [postsRes, projectsRes] = await Promise.all([
+          supabase
+            .from('posts')
+            .select('*')
+            .eq('status', 'published')
+            .order('created_at', { ascending: false })
+            .limit(3),
+          supabase
+            .from('projects')
+            .select('id, title, slug, category, year, cover_image, seo_description')
+            .order('created_at', { ascending: false })
+            .limit(3),
+        ]);
+
+        if (postsRes.error) {
+          console.error('Error fetching latest posts:', postsRes.error);
+        } else {
+          setLatestPosts(postsRes.data || []);
+        }
+
+        if (projectsRes.error) {
+          console.error('Error fetching featured projects:', projectsRes.error);
+        } else if (projectsRes.data && projectsRes.data.length > 0) {
+          const validDbProjects = projectsRes.data.filter((p: any) => Boolean(p.slug));
+          const merged: any[] = [...validDbProjects];
+          FALLBACK_FEATURED_PROJECTS.forEach((fallbackProject) => {
+            if (merged.length < 3 && !merged.some((item) => item.slug === fallbackProject.slug)) {
+              merged.push(fallbackProject);
+            }
+          });
+          if (merged.length > 0) {
+            setFeaturedProjects(merged.slice(0, 3));
+          }
+        }
       } catch (error) {
-        console.error('Error fetching latest posts:', error);
+        console.error('Error fetching homepage data:', error);
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchLatestPosts();
+    fetchHomepageData();
   }, []);
   
   return (
@@ -256,326 +239,114 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Featured Live Showcase Section: FourLand CRM 3D */}
-      <section className="py-24 md:py-32 bg-zinc-950 text-white relative overflow-hidden px-6 md:px-12">
-        {/* Ambient Glows */}
-        <div className="pointer-events-none absolute -left-40 top-1/4 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl" aria-hidden="true" />
-        <div className="pointer-events-none absolute -right-40 bottom-1/4 h-96 w-96 rounded-full bg-blue-500/10 blur-3xl" aria-hidden="true" />
-        
-        <div className="max-w-6xl mx-auto relative">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-16">
+      {/* Featured Projects Section */}
+      <section className="py-24 md:py-32 border-b border-zinc-200 px-6 md:px-12">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
             <motion.div
               initial="initial"
               whileInView="whileInView"
               variants={FADE_UP}
-              className="max-w-2xl"
+              className="max-w-xl"
             >
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-amber-400 mb-5">
-                <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
-                Dự Án Nổi Bật · Live Showcase
-              </div>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif leading-tight text-white mb-4">
-                FourLand CRM 3D
-              </h2>
-              <p className="text-base sm:text-lg text-zinc-400 leading-relaxed">
-                Hệ thống quản trị Bất động sản trực quan & Khớp nhu cầu thông minh thế hệ mới, thiết kế theo tư duy định hướng hành động cho sale kết hợp AI và Vibe Coding.
-              </p>
+              <h2 className="text-xs font-bold text-zinc-600 uppercase tracking-widest mb-4">Sản phẩm & Giải pháp</h2>
+              <h3 className="text-2xl md:text-4xl font-serif text-zinc-900 leading-tight">
+                Dự án tiêu biểu
+              </h3>
             </motion.div>
 
             <motion.div
               initial="initial"
               whileInView="whileInView"
               variants={FADE_UP}
-              className="flex items-center gap-4"
-            >
-              <Link 
-                to="/projects/fourland-crm-3d" 
-                className="group inline-flex items-center gap-2 rounded-full bg-amber-500 px-6 py-3 text-sm font-semibold text-zinc-950 transition-all hover:bg-amber-400 hover:shadow-lg hover:shadow-amber-500/20"
-              >
-                <span>Xem Case Study Chi Tiết</span>
-                <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-            </motion.div>
-          </div>
-
-          {/* Browser Mockup with Video Demo */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-2xl shadow-zinc-950/80 mb-12"
-          >
-            {/* Window Top Bar */}
-            <div className="flex items-center justify-between border-b border-zinc-800/80 bg-zinc-900/90 px-4 py-3">
-              <div className="flex items-center space-x-2">
-                <span className="h-3 w-3 rounded-full bg-red-500/80 inline-block" />
-                <span className="h-3 w-3 rounded-full bg-yellow-500/80 inline-block" />
-                <span className="h-3 w-3 rounded-full bg-emerald-500/80 inline-block" />
-              </div>
-              <div className="hidden sm:flex items-center gap-2 rounded-md bg-zinc-950/60 px-4 py-1 text-xs text-zinc-400 border border-zinc-800">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                <span>app.fourland.vn · 3D Real Estate CRM Space</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <a
-                  href="https://youtu.be/D4aL51eg7k0"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors"
-                >
-                  <Video size={13} className="text-red-500" />
-                  <span>Mở YouTube</span>
-                  <ExternalLink size={11} />
-                </a>
-              </div>
-            </div>
-
-            {/* Native HTML5 Clean Video Player with Zero YouTube Logo & Scroll Autoplay */}
-            <div className="relative aspect-video w-full bg-zinc-950 group overflow-hidden">
-              <video
-                ref={videoRef}
-                src="/videos/fourland-crm-3d.mp4"
-                poster="https://img.youtube.com/vi/D4aL51eg7k0/maxresdefault.jpg"
-                muted={isMuted}
-                loop
-                playsInline
-                preload="metadata"
-                className="h-full w-full object-cover"
-              />
-
-              {/* Minimalist Floating Controls */}
-              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 bg-gradient-to-t from-zinc-950/90 via-zinc-950/40 to-transparent flex items-center justify-between opacity-90 transition-opacity group-hover:opacity-100">
-                <div className="flex items-center gap-2">
-                  <span className={`flex h-2.5 w-2.5 rounded-full ${isPlaying ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
-                  <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-300">
-                    {isPlaying ? 'Tự động phát khi cuộn' : 'Tạm dừng'}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {/* Play / Pause Toggle */}
-                  <button
-                    type="button"
-                    onClick={togglePlay}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 border border-white/10"
-                    title={isPlaying ? "Tạm dừng" : "Phát"}
-                  >
-                    {isPlaying ? <Pause size={16} /> : <Play size={16} className="ml-0.5 fill-white" />}
-                  </button>
-
-                  {/* Mute / Unmute Toggle */}
-                  <button
-                    type="button"
-                    onClick={toggleMute}
-                    className="flex items-center gap-1.5 h-9 px-3 rounded-full bg-white/10 text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 border border-white/10 text-xs font-medium"
-                    title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-                  >
-                    {isMuted ? (
-                      <>
-                        <VolumeX size={16} className="text-amber-400" />
-                        <span className="hidden sm:inline text-zinc-300">Bật tiếng</span>
-                      </>
-                    ) : (
-                      <>
-                        <Volume2 size={16} className="text-emerald-400" />
-                        <span className="hidden sm:inline text-zinc-300">Đang bật tiếng</span>
-                      </>
-                    )}
-                  </button>
-
-                  {/* Fullscreen Button */}
-                  <button
-                    type="button"
-                    onClick={toggleFullscreen}
-                    className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 border border-white/10"
-                    title="Toàn màn hình"
-                  >
-                    <Maximize2 size={15} />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Feature Highlights Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/60 p-5 backdrop-blur-sm">
-              <div className="text-amber-400 font-serif text-lg mb-2">📞 Hôm nay gọi ai?</div>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Tự động lọc khách hàng đến hạn chăm sóc, khách vừa để lại tương tác hoặc có tín hiệu mua.
-              </p>
-            </div>
-            <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/60 p-5 backdrop-blur-sm">
-              <div className="text-amber-400 font-serif text-lg mb-2">🎯 Giới thiệu căn nào?</div>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Thuật toán matching tự động khớp tiêu chí tài chính, vị trí, hướng nhà với kho bđs trong 1 click.
-              </p>
-            </div>
-            <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/60 p-5 backdrop-blur-sm">
-              <div className="text-amber-400 font-serif text-lg mb-2">⏳ Deal nào đang đứng?</div>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Pipeline trực quan cảnh báo các giao dịch bị nghẽn ở bước cọc, hợp đồng hay thủ tục vay.
-              </p>
-            </div>
-            <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/60 p-5 backdrop-blur-sm">
-              <div className="text-amber-400 font-serif text-lg mb-2">💰 Phí nào chưa thu?</div>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Quản lý chi tiết biểu phí môi giới, hoa hồng phân chia và tiến độ từng đợt thu tiền minh bạch.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-
-      {/* Featured Live Showcase Section: AgentHub AI Workspace */}
-      <section className="py-24 md:py-32 bg-zinc-900 text-white relative overflow-hidden border-t border-zinc-800/80 px-6 md:px-12">
-        <div className="pointer-events-none absolute -right-40 top-1/4 h-96 w-96 rounded-full bg-violet-500/10 blur-3xl" aria-hidden="true" />
-        <div className="pointer-events-none absolute -left-40 bottom-1/4 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl" aria-hidden="true" />
-
-        <div className="max-w-6xl mx-auto relative">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-16">
-            <motion.div
-              initial="initial"
-              whileInView="whileInView"
-              variants={FADE_UP}
-              className="max-w-2xl"
-            >
-              <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-violet-300 mb-5">
-                <Sparkles size={13} className="text-violet-300" />
-                Dự Án Mới Nhất · Multi-Agent AI Workspace
-              </div>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif leading-tight text-white mb-4">
-                AgentHub AI Workspace
-              </h2>
-              <p className="text-base sm:text-lg text-zinc-300 leading-relaxed">
-                Không gian làm việc AI đa tác tử hợp nhất đội ngũ 6+ Trợ lý AI phòng ban, Kho tri thức RAG tiếng Việt, Trình xuất báo cáo Word/Excel trực tiếp và Chat nội bộ tích hợp phê duyệt Webhook 2 chiều bảo mật HMAC-SHA256.
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial="initial"
-              whileInView="whileInView"
-              variants={FADE_UP}
-              className="flex flex-wrap items-center gap-3"
             >
               <Link
-                to="/projects/agent-hub"
-                className="group inline-flex items-center gap-2 rounded-full bg-amber-500 px-6 py-3 text-sm font-semibold text-zinc-950 transition-all hover:bg-amber-400 hover:shadow-lg hover:shadow-amber-500/20"
+                to="/projects"
+                className="inline-flex items-center space-x-2 border-b-2 border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-amber-400 pb-1 text-sm font-medium text-zinc-600 hover:text-zinc-950 dark:hover:text-amber-400 transition-colors"
               >
-                <span>Xem Case Study Chi Tiết</span>
-                <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span>Xem tất cả dự án</span>
+                <ArrowRight size={16} />
               </Link>
-              <a
-                href="https://agenthub.nguyentronghuu.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-800/80 px-5 py-3 text-sm font-medium text-zinc-200 transition-all hover:border-zinc-500 hover:text-white"
-              >
-                <span>Mở AgentHub</span>
-                <ExternalLink size={14} />
-              </a>
             </motion.div>
           </div>
 
-          {/* Interactive Browser Showcase Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.7 }}
-              className="lg:col-span-7 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl"
-            >
-              <div className="flex items-center justify-between border-b border-zinc-800/80 bg-zinc-900/90 px-4 py-2.5">
-                <div className="flex items-center space-x-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-red-500/80 inline-block" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/80 inline-block" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80 inline-block" />
-                </div>
-                <div className="text-[11px] text-zinc-400 font-medium">
-                  agenthub.nguyentronghuu.com · Không gian làm việc & Chat nội bộ
-                </div>
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">● Online</span>
-              </div>
-              <img
-                src="/images/agenthub-workspace.png"
-                alt="Không gian làm việc AgentHub và Chat nội bộ"
-                width="800"
-                height="450"
-                loading="lazy"
-                className="w-full h-auto object-cover"
-              />
-            </motion.div>
+          <motion.div
+            initial="initial"
+            whileInView="whileInView"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={STAGGER}
+            className="grid grid-cols-1 md:grid-cols-3 gap-8"
+          >
+            {featuredProjects.map((project) => {
+              const primaryCategory = project.category?.split('/')[0]?.trim() || project.category;
+              const secondaryCategory = project.category?.includes('/')
+                ? project.category.split('/').slice(1).map((s: string) => s.trim()).join(' · ')
+                : '';
 
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.7, delay: 0.1 }}
-              className="lg:col-span-5 flex flex-col gap-6"
-            >
-              <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-xl">
-                <div className="border-b border-zinc-800/80 bg-zinc-900/90 px-4 py-2 text-[11px] text-zinc-400 font-medium">
-                  Split-Screen Document Reader · Xuất Word (.docx) & Excel (.xlsx)
-                </div>
-                <img
-                  src="/images/agenthub-reader.png"
-                  alt="Trình đọc và xuất báo cáo Word/Excel trực tiếp trên AgentHub"
-                  width="600"
-                  height="338"
-                  loading="lazy"
-                  className="w-full h-auto object-cover"
-                />
-              </div>
+              return (
+                <motion.div
+                  key={project.slug || project.id}
+                  variants={STAGGER_ITEM}
+                  className="h-full"
+                >
+                  <Link
+                    to={`/projects/${project.slug}`}
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white transition-all duration-500 hover:-translate-y-1 hover:border-amber-400 dark:hover:border-amber-500/60 hover:shadow-xl hover:shadow-zinc-900/5"
+                  >
+                    <div className="relative aspect-video overflow-hidden bg-zinc-100">
+                      <img
+                        src={optimizeImageUrl(project.cover_image || '', 600)}
+                        alt={project.title}
+                        width="600"
+                        height="338"
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                      {primaryCategory && (
+                        <div className="absolute top-3.5 left-3.5 max-w-[calc(100%-1.75rem)] truncate rounded-full border border-zinc-200/70 dark:border-zinc-700/80 bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-zinc-900 shadow-sm backdrop-blur-sm">
+                          {primaryCategory}
+                        </div>
+                      )}
+                    </div>
 
-              <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-xl">
-                <div className="border-b border-zinc-800/80 bg-zinc-900/90 px-4 py-2 text-[11px] text-zinc-400 font-medium">
-                  Kho tri thức RAG tiếng Việt · Phân quyền theo phòng ban
-                </div>
-                <img
-                  src="/images/agenthub-knowledge.png"
-                  alt="Kho tri thức RAG phân quyền phòng ban trên AgentHub"
-                  width="600"
-                  height="338"
-                  loading="lazy"
-                  className="w-full h-auto object-cover"
-                />
-              </div>
-            </motion.div>
-          </div>
+                    <div className="flex flex-1 flex-col p-6">
+                      <div className="mb-3 flex items-center gap-2.5 text-xs font-medium text-zinc-600">
+                        {project.year && <span>{project.year}</span>}
+                        {project.year && secondaryCategory && (
+                          <>
+                            <span className="h-1 w-1 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
+                            <span className="truncate">{secondaryCategory}</span>
+                          </>
+                        )}
+                      </div>
 
-          {/* 4 Pillars of AgentHub */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-5">
-              <div className="text-violet-300 font-serif text-lg mb-2">🤖 6+ Trợ lý Phòng ban</div>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Tích hợp sẵn Agent Tổng hợp, Nhân sự, Kinh doanh, Nội dung, Kế toán, Kỹ thuật kèm bộ nhớ dự án xuyên suốt.
-              </p>
-            </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-5">
-              <div className="text-violet-300 font-serif text-lg mb-2">💬 Chat Nội Bộ @Agent</div>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Mời tới 5 AI Agent vào chung nhóm chat nội bộ, triệu hồi bằng @mention và phê duyệt tác vụ 2 chiều HMAC-SHA256.
-              </p>
-            </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-5">
-              <div className="text-violet-300 font-serif text-lg mb-2">📚 Kho Tri Thức RAG</div>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Chỉ mục đảo tiếng Việt trong RAM cho PDF, Word, Excel; phân quyền chặt chẽ theo từng phòng ban.
-              </p>
-            </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-5">
-              <div className="text-violet-300 font-serif text-lg mb-2">⚡ Pool Bridge Đa Tài Khoản</div>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Cân bằng tải & Failover tự động qua nhiều phiên ChatGPT Web & Claude Pro/Max, tiết kiệm 70–85% chi phí.
-              </p>
-            </div>
-          </div>
+                      <h4 className="font-serif text-xl leading-snug text-zinc-950 dark:text-zinc-100 transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400 line-clamp-2">
+                        {project.title}
+                      </h4>
+
+                      {project.seo_description && (
+                        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-zinc-600">
+                          {project.seo_description}
+                        </p>
+                      )}
+
+                      <div className="mt-auto pt-5 flex items-center justify-between border-t border-zinc-100 text-sm font-medium text-zinc-950 dark:text-zinc-100 transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400">
+                        <span>Xem case study</span>
+                        <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </div>
+                    </div>
+                  </Link>
+                </motion.div>
+              );
+            })}
+          </motion.div>
         </div>
       </section>
+
+
+
+
 
       {/* Latest Blog Posts Section */}
       <section className="py-24 md:py-32 bg-white px-6 md:px-12">
