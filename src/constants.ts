@@ -45,6 +45,15 @@ export const COPYRIGHT_TEXT = `© ${new Date().getFullYear()} Nguyễn Trọng H
 
 export const FALLBACK_FEATURED_PROJECTS = [
   {
+    id: 14,
+    title: "MausBot × HaLong Social: Hệ sinh thái Điều phối Đa Tác Tử 24/7 qua MCP, CSKH AI & Tự Động Hóa Đa Kênh",
+    slug: "mausbot-halong-social",
+    category: "Multi-Agent AI / MCP Orchestration / Omnichannel CRM",
+    year: "2026",
+    cover_image: "/images/mausbot-halong-cover.webp",
+    seo_description: "Kiến trúc 2 tầng kết nối MausBot Orchestrator với hệ thống quản trị HaLong Social qua 48 MCP Tools: vận hành dàn AI Agent 24/7 với 91% Cache Reads, tự xử lý 96% hội thoại, lên đơn nháp B2B chờ duyệt và xuất bản 371 bài/tuần an toàn."
+  },
+  {
     id: 13,
     title: "AgentHub: Không gian Làm việc AI Đa Tác Tử, Kho Tri Thức RAG & Chat Nội Bộ Doanh Nghiệp",
     slug: "agent-hub",
@@ -61,19 +70,19 @@ export const FALLBACK_FEATURED_PROJECTS = [
     year: "2026",
     cover_image: "/images/worktree-cover.webp",
     seo_description: "Không gian điều hành công việc, quản lý dự án & phân quyền đa cấp theo cây tổ chức, tích hợp 7 chế độ xem trực quan, đồng bộ Realtime và kiến trúc bảo mật Multi-Tenant chuẩn SaaS."
-  },
-  {
-    id: 11,
-    title: "FourLand CRM 3D: Hệ thống Quản trị BĐS Trực quan",
-    slug: "fourland-crm-3d",
-    category: "Web App / PropTech / 3D CRM",
-    year: "2026",
-    cover_image: "https://img.youtube.com/vi/D4aL51eg7k0/maxresdefault.jpg",
-    seo_description: "Hệ thống quản lý khách hàng và giỏ hàng bất động sản trực quan thế hệ mới, định hướng hành động cho sale, không gian 3D, tự khớp khách và căn thông minh."
   }
 ];
 
 export const FALLBACK_LATEST_POSTS = [
+  {
+    id: 21,
+    title: "Giải Mã Kiến Trúc Chạy AI Agent 24/7 Mà Không 'Đốt' Token: Kết Hợp MausBot, Giao Thức MCP & Hệ Thống Quản Trị Riêng",
+    slug: "kien-truc-mausbot-mcp-van-hanh-ai-agent-24-7-tiet-kiem-token",
+    category: "AI Architecture & MCP",
+    cover_image: "/images/mausbot-halong-blog-cover.webp",
+    created_at: "2026-12-15T00:00:00.000Z",
+    reading_minutes: 7
+  },
   {
     id: 20,
     title: "AgentHub: Kiến tạo Không gian Làm việc AI Đa Tác Tử, Kho Tri Thức RAG & Phê Duyệt Tự Động Cho Doanh Nghiệp",
@@ -91,14 +100,5 @@ export const FALLBACK_LATEST_POSTS = [
     cover_image: "/images/worktree-cover.webp",
     created_at: "2026-09-23T00:00:00.000Z",
     reading_minutes: 6
-  },
-  {
-    id: 4,
-    title: "AI Agent là gì? Tại sao doanh nghiệp Việt Nam cần triển khai ngay trong 2024",
-    slug: "4",
-    category: "AI Agent",
-    cover_image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=75&w=600",
-    created_at: "2024-06-20T00:00:00.000Z",
-    reading_minutes: 4
   }
 ];

@@ -1,6 +1,8 @@
 const LOCAL_WEBP_MAP: Record<string, string> = {
   '/images/agenthub-cover.png': '/images/agenthub-cover.webp',
   '/images/worktree-cover.png': '/images/worktree-cover.webp',
+  '/images/mausbot-halong-cover.jpg': '/images/mausbot-halong-cover.webp',
+  '/images/mausbot-halong-blog-cover.jpg': '/images/mausbot-halong-blog-cover.webp',
 };
 
 /**
