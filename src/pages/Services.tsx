@@ -317,7 +317,7 @@ export default function Services() {
             </p>
             <Link 
               to="/contact"
-              className="inline-flex items-center justify-center space-x-3 bg-zinc-900 text-white px-8 py-4 w-full md:w-auto rounded-sm text-sm font-bold active:scale-95 md:hover:scale-105 transition-all duration-300 shadow-xl shadow-black/10"
+              className="inline-flex items-center justify-center space-x-3 bg-zinc-900 text-white px-8 py-4 w-full md:w-auto rounded-full text-sm font-bold active:scale-95 md:hover:scale-105 transition-all duration-300 shadow-xl shadow-black/10"
             >
               <span>Liên hệ ngay</span>
               <ArrowRight size={18} />

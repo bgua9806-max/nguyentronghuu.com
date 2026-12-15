@@ -199,7 +199,7 @@ export default function ProjectDetail() {
       >
         <motion.div variants={STAGGER_ITEM} className="mb-12">
           <div className="flex flex-wrap items-center gap-4 mb-6">
-            <span className="text-xs font-bold text-zinc-900 uppercase tracking-widest bg-zinc-100 px-3 py-1 rounded-sm">
+            <span className="text-xs font-bold text-zinc-900 uppercase tracking-widest bg-zinc-100 px-3 py-1 rounded-full">
               {project.category}
             </span>
             <span className="text-sm font-medium text-zinc-500">{project.year}</span>
@@ -378,8 +378,8 @@ export default function ProjectDetail() {
               </div>
             </div>
           ) : (
-            <div className="w-full flex justify-center bg-zinc-50 rounded-sm">
-              <img src={project.cover_image || 'https://via.placeholder.com/1200x600'} alt={project.title} width="1200" height="675" className="w-full h-auto max-h-[70vh] object-contain rounded-sm" />
+            <div className="w-full flex justify-center bg-zinc-50 rounded-2xl overflow-hidden">
+              <img src={project.cover_image || 'https://via.placeholder.com/1200x600'} alt={project.title} width="1200" height="675" className="w-full h-auto max-h-[70vh] object-contain rounded-2xl" />
             </div>
           )}
         </motion.div>
@@ -403,7 +403,7 @@ export default function ProjectDetail() {
                         <h4 className="text-xs font-bold text-zinc-900 uppercase tracking-widest mb-2">Công nghệ & Phương pháp</h4>
                         <div className="flex flex-wrap gap-1.5">
                           {project.tech_stack.map((tech: string, i: number) => (
-                            <span key={i} className="inline-block rounded-md bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700">
+                            <span key={i} className="inline-block rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-700">
                               {tech}
                             </span>
                           ))}
@@ -478,7 +478,7 @@ export default function ProjectDetail() {
                 to={`/projects/${rp.slug}`}
                 className="group block w-[300px] sm:w-[320px] md:w-auto flex-shrink-0 snap-center"
               >
-                <div className="w-full aspect-video overflow-hidden rounded-sm bg-zinc-100 mb-6">
+                <div className="w-full aspect-video overflow-hidden rounded-2xl bg-zinc-100 mb-6">
                   <img 
                     src={rp.cover_image || 'https://via.placeholder.com/600x400'} 
                     alt={rp.title} 
@@ -488,7 +488,7 @@ export default function ProjectDetail() {
                   />
                 </div>
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="text-[10px] font-bold text-zinc-900 uppercase tracking-widest bg-zinc-100 px-2.5 py-1 rounded-sm">
+                  <span className="text-[10px] font-bold text-zinc-900 uppercase tracking-widest bg-zinc-100 px-3 py-1 rounded-full">
                     {rp.category}
                   </span>
                   <span className="text-xs font-medium text-zinc-500">{rp.year}</span>

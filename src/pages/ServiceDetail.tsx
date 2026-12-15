@@ -879,7 +879,7 @@ export default function ServiceDetail() {
         </motion.section>
 
         {service.cover_image && (
-          <motion.div variants={STAGGER_ITEM} className="w-full mb-12 md:mb-24 rounded-sm overflow-hidden bg-zinc-50">
+          <motion.div variants={STAGGER_ITEM} className="w-full mb-12 md:mb-24 rounded-2xl overflow-hidden bg-zinc-50">
               <img src={service.cover_image} alt={service.title} width="1200" height="675" className="w-full h-auto max-h-[60vh] object-cover" />
           </motion.div>
         )}
@@ -915,7 +915,7 @@ export default function ServiceDetail() {
                     <a href="#nhan-tu-van" className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-zinc-50 hover:text-amber-700">04 · Nhận tư vấn</a>
                   </div>
                 </nav>
-                <div className="bg-zinc-50 p-8 md:p-10 border border-zinc-200">
+                <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-8 md:p-10">
                   <h4 className="font-serif text-2xl md:text-3xl text-zinc-900 mb-4 leading-tight">
                     Bạn cần triển khai <br/><span className="italic text-zinc-500 font-light">giải pháp này?</span>
                   </h4>
@@ -923,7 +923,7 @@ export default function ServiceDetail() {
                     Để lại yêu cầu, mình sẽ phân tích và đề xuất lộ trình thực hiện cụ thể cho doanh nghiệp của bạn.
                   </p>
                   
-                  <Link to="/contact" className="group flex items-center justify-center w-full py-4 bg-zinc-900 text-white text-sm uppercase tracking-widest font-bold transition-all hover:bg-amber-600 active:scale-95">
+                  <Link to="/contact" className="group flex items-center justify-center w-full rounded-full py-4 bg-zinc-900 text-white text-sm uppercase tracking-widest font-bold transition-all hover:bg-amber-600 active:scale-95">
                     <span>Liên hệ tư vấn</span>
                     <ArrowRight size={16} className="ml-2 transform group-hover:translate-x-1 transition-transform" />
                   </Link>
@@ -964,7 +964,7 @@ export default function ServiceDetail() {
         <motion.div variants={STAGGER_ITEM} className="mt-12 md:mt-16 pt-8 border-t border-zinc-200">
            <button 
              onClick={handleShare}
-             className="flex items-center space-x-2 px-5 py-3 md:px-4 md:py-2 rounded-sm md:rounded-full border border-zinc-200 bg-transparent text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 active:scale-95 transition-all w-full md:w-auto justify-center"
+             className="flex items-center space-x-2 px-5 py-3 md:px-4 md:py-2 rounded-full border border-zinc-200 bg-transparent text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 active:scale-95 transition-all w-full md:w-auto justify-center"
            >
              <Share2 size={18} />
              <span className="font-bold">{shareText}</span>

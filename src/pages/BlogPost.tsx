@@ -324,8 +324,8 @@ export default function BlogPost() {
             </span>
           )}
         </div>
-        <div className="w-full flex justify-center bg-zinc-50 rounded-sm mb-12">
-          <img src={post.cover_image || 'https://via.placeholder.com/1200x600'} alt={post.title} width="1200" height="675" className="w-full h-auto max-h-[70vh] object-contain rounded-sm" />
+        <div className="w-full flex justify-center bg-zinc-50 rounded-2xl overflow-hidden mb-12">
+          <img src={post.cover_image || 'https://via.placeholder.com/1200x600'} alt={post.title} width="1200" height="675" className="w-full h-auto max-h-[70vh] object-contain rounded-2xl" />
         </div>
       </header>
 
@@ -353,7 +353,7 @@ export default function BlogPost() {
             </nav>
           </aside>
         )}
-        <div id="article-content" className="w-full min-w-0 max-w-full overflow-hidden prose prose-zinc max-w-none scroll-mt-32 font-serif text-base leading-relaxed text-zinc-700 prose-headings:scroll-mt-32 prose-img:rounded-sm prose-img:shadow-md prose-a:text-amber-600 md:prose-lg md:text-xl">
+        <div id="article-content" className="w-full min-w-0 max-w-full overflow-hidden prose prose-zinc max-w-none scroll-mt-32 font-serif text-base leading-relaxed text-zinc-700 prose-headings:scroll-mt-32 prose-img:rounded-xl prose-img:shadow-md prose-a:text-amber-600 md:prose-lg md:text-xl">
           {post.content ? (
             <div dangerouslySetInnerHTML={{ __html: preparedContent.html }} />
           ) : (
@@ -404,7 +404,7 @@ export default function BlogPost() {
           
           <form onSubmit={handleCommentSubmit} className="mb-12 relative group">
             {replyingTo && (
-              <div className="flex items-center justify-between mb-4 bg-zinc-50 border border-zinc-100 px-4 py-3 rounded-sm text-sm">
+              <div className="flex items-center justify-between mb-4 bg-zinc-50 border border-zinc-100 px-4 py-3 rounded-xl text-sm">
                 <span className="text-zinc-600">
                   Đang trả lời: <span className="font-medium text-zinc-900">{comments.find(c => c.id === replyingTo)?.name || 'Bình luận'}</span>
                 </span>
@@ -413,7 +413,7 @@ export default function BlogPost() {
                 </button>
               </div>
             )}
-            <div className="relative border border-zinc-200 bg-zinc-50 focus-within:bg-white focus-within:border-zinc-300 focus-within:shadow-md transition-all duration-300 rounded-lg p-2 md:p-3">
+            <div className="relative border border-zinc-200 bg-zinc-50 focus-within:bg-white focus-within:border-zinc-300 focus-within:shadow-md transition-all duration-300 rounded-2xl p-2 md:p-3">
               <textarea 
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
@@ -431,7 +431,7 @@ export default function BlogPost() {
                 <button 
                   type="submit"
                   disabled={!commentText.trim()}
-                  className="bg-zinc-900 text-white font-medium px-5 py-2 rounded-md hover:bg-zinc-800 disabled:bg-zinc-100 disabled:text-zinc-400 disabled:cursor-not-allowed transition-all flex items-center gap-2 text-sm shadow-sm"
+                  className="bg-zinc-900 text-white font-medium px-5 py-2 rounded-full hover:bg-zinc-800 disabled:bg-zinc-100 disabled:text-zinc-400 disabled:cursor-not-allowed transition-all flex items-center gap-2 text-sm shadow-sm"
                 >
                   <Send size={14} className={!commentText.trim() ? "opacity-50" : ""} /> 
                   <span>Gửi bình luận</span>
@@ -506,7 +506,7 @@ export default function BlogPost() {
                 to={`/blog/${rp.slug}`}
                 className="group flex flex-col space-y-4 w-[300px] sm:w-[320px] md:w-auto flex-shrink-0 snap-center"
               >
-                <div className="w-full aspect-video overflow-hidden rounded-sm bg-zinc-100">
+                <div className="w-full aspect-video overflow-hidden rounded-2xl bg-zinc-100">
                   <img 
                     src={rp.cover_image || 'https://via.placeholder.com/600x400'} 
                     alt={rp.title} 

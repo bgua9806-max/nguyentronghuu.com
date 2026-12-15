@@ -160,7 +160,7 @@ export default function About() {
           className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center"
         >
           <div className="w-full max-w-[350px] lg:max-w-[400px] mx-auto">
-             <div className="aspect-[3/4] rounded-xl overflow-hidden bg-zinc-100 relative shadow-xl">
+             <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-zinc-100 relative shadow-xl">
                <img 
                  src="/avatar.webp" 
                  alt="Nguyễn Trọng Hữu - Chuyên gia Công nghệ & AI Automation" 
@@ -425,7 +425,7 @@ export default function About() {
                   to={`/blog/${post.slug}`}
                   className="group flex flex-col space-y-4 w-[300px] sm:w-[320px] md:w-auto flex-shrink-0 snap-center"
                 >
-                  <div className="w-full aspect-video overflow-hidden rounded-sm bg-zinc-100">
+                  <div className="w-full aspect-video overflow-hidden rounded-2xl bg-zinc-100">
                     <img 
                       src={post.cover_image || 'https://via.placeholder.com/600x400'} 
                       alt={post.title} 

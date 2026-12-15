@@ -186,7 +186,7 @@ export default function Home() {
               transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-5 order-2 lg:order-1 relative"
             >
-              <div className="aspect-[4/5] overflow-hidden rounded-md bg-zinc-200 shadow-lg">
+              <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-zinc-200 shadow-lg">
                 <img 
                   referrerPolicy="no-referrer"
                   src={homeAiWorkflowPortrait} 
@@ -396,7 +396,7 @@ export default function Home() {
                 variants={STAGGER_ITEM}
               >
                 <Link to={`/blog/${post.slug}`} className="group block">
-                  <div className="w-full aspect-video bg-zinc-100 overflow-hidden mb-6 rounded-sm relative">
+                  <div className="w-full aspect-video bg-zinc-100 overflow-hidden mb-6 rounded-2xl relative">
                     <img 
                       src={optimizeImageUrl(post.cover_image || '', 400)} 
                       alt={post.title} 

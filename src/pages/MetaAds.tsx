@@ -83,7 +83,7 @@ export default function MetaAds() {
                 Bộ này giúp AI làm việc như một trợ lý media buyer:
               </h3>
               
-              <div className="bg-zinc-50 border border-zinc-200 p-6 md:p-8 rounded-sm">
+              <div className="bg-zinc-50 border border-zinc-200 p-6 md:p-8 rounded-2xl">
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-6">
                   {workflowSteps.map((step, index) => (
                     <li key={index} className="flex items-start text-zinc-700">
@@ -115,12 +115,12 @@ export default function MetaAds() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Nhập địa chỉ email của bạn..." 
-                    className="flex-1 px-4 py-4 bg-zinc-50 border border-zinc-200 focus:border-zinc-900 text-zinc-900 focus:outline-none rounded-sm text-sm transition-colors"
+                    className="flex-1 px-4 py-4 bg-zinc-50 border border-zinc-200 focus:border-zinc-900 text-zinc-900 focus:outline-none rounded-xl text-sm transition-colors"
                     required
                   />
                   <button 
                     type="submit" 
-                    className="w-full sm:w-auto flex items-center justify-center space-x-2 bg-zinc-900 text-white px-8 py-4 rounded-sm text-sm font-medium transition-colors hover:bg-zinc-800"
+                    className="w-full sm:w-auto flex items-center justify-center space-x-2 bg-zinc-900 text-white px-8 py-4 rounded-full text-sm font-medium transition-colors hover:bg-zinc-800"
                   >
                     <Download size={18} />
                     <span>Tải Skill Meta Ads Analyzer</span>
@@ -132,7 +132,7 @@ export default function MetaAds() {
                 href="https://zalo.me/g/bguamkuy0hcgjpvf9kyp" 
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-center space-x-2 border border-zinc-200 text-zinc-900 px-8 py-4 rounded-sm text-sm font-medium transition-colors hover:border-zinc-900 hover:bg-zinc-50 bg-white"
+                className="w-full flex items-center justify-center space-x-2 border border-zinc-200 text-zinc-900 px-8 py-4 rounded-full text-sm font-medium transition-colors hover:border-zinc-900 hover:bg-zinc-50 bg-white"
               >
                 <Users size={18} />
                 <span>Tham gia nhóm tài nguyên AI (Zalo)</span>

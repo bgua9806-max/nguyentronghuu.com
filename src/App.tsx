@@ -501,7 +501,7 @@ export default function App() {
   return (
     <Router>
       <Toaster position="bottom-right" toastOptions={{
-        className: 'text-sm font-medium rounded-sm border border-zinc-200 shadow-xl shadow-black/5',
+        className: 'text-sm font-medium rounded-xl border border-zinc-200 shadow-xl shadow-black/5',
         style: {
           background: '#fff',
           color: '#09090b',
