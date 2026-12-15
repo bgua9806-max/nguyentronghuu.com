@@ -152,7 +152,7 @@ export default function ProjectManager() {
                       <td className="px-8 py-5">
                         <div className="flex items-center gap-5">
                           <div className="h-14 w-14 rounded-sm border border-zinc-100 bg-zinc-50 overflow-hidden shrink-0 relative">
-                            <img src={project.cover_image || 'https://via.placeholder.com/150'} alt="" className="h-full w-full object-cover grayscale transition-all duration-500 group-hover:grayscale-0 group-hover:scale-110" />
+                            <img src={project.cover_image || '/images/worktree-cover.webp'} alt="" className="h-full w-full object-cover grayscale transition-all duration-500 group-hover:grayscale-0 group-hover:scale-110" />
                             <div className="absolute inset-0 ring-1 ring-inset ring-black/5 rounded-sm" />
                           </div>
                           <div className="max-w-[280px] lg:max-w-md">

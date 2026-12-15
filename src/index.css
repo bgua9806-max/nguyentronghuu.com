@@ -204,6 +204,41 @@ html, body {
   background-color: var(--color-zinc-900);
 }
 
+.dark .table-responsive-container tr {
+  border-color: var(--color-zinc-800) !important;
+}
+
+.editorial-callout {
+  margin: 1.75rem 0;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--color-zinc-200);
+  border-left: 3px solid var(--color-amber-500);
+  background-color: var(--color-zinc-50);
+  color: var(--color-zinc-700);
+}
+
+.dark .editorial-callout {
+  border-color: var(--color-zinc-800);
+  border-left-color: var(--color-amber-500);
+  background-color: rgba(24, 24, 27, 0.75);
+  color: var(--color-zinc-300);
+}
+
+.editorial-callout-card {
+  padding: 1.125rem 1.25rem;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--color-zinc-200);
+  background-color: var(--color-zinc-50);
+  color: var(--color-zinc-700);
+}
+
+.dark .editorial-callout-card {
+  border-color: var(--color-zinc-800);
+  background-color: rgba(24, 24, 27, 0.75);
+  color: var(--color-zinc-300);
+}
+
 .table-responsive-container th,
 .table-responsive-container td {
   padding: 12px 16px !important;

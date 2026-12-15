@@ -1,38 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { STAGGER, STAGGER_ITEM } from '../data';
-import { ArrowLeft, ArrowRight, Share2, Loader2, Code2, Bot, Cpu, LineChart, FileSpreadsheet, Sparkles, MessageSquareText, ChevronDown, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Share2, Loader2, ChevronDown } from 'lucide-react';
 import { Link, useParams, Navigate, useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { supabase } from '../lib/supabase';
 import { getServiceFaqs } from '../data/serviceFaqs';
-
-const iconMap: Record<string, any> = {
-  Code2,
-  Bot,
-  Cpu,
-  LineChart,
-  FileSpreadsheet,
-  Sparkles,
-  MessageSquareText,
-  Share2,
-  Zap
-};
-
-const cleanServiceHtml = (value = '') => {
-  if (!value) return '';
-  let html = value
-    .replace(/\\n/g, '\n')
-    .replace(/font-family:[^;"]*;?/gi, '')
-    .replace(/line-height:[^;"]*;?/gi, '')
-    .replace(/font-size:[^;"]*;?/gi, '');
-    
-  html = html.replace(/<table([\s\S]*?)<\/table>/gi, (_match) => {
-    return `<div class="table-responsive-container">${_match}</div>`;
-  });
-
-  return html;
-};
+import { cleanEditorialHtml } from '../lib/contentUtils';
 
 const FALLBACK_SERVICES: Record<string, any> = {
   "chatgpt-ads-agent-automation": {
@@ -88,9 +62,9 @@ const FALLBACK_SERVICES: Record<string, any> = {
 
 <h3>4. Hỏi Đáp &amp; Điều Khiển Chiến Dịch Bằng Ngôn Ngữ Tự Nhiên Ngay Trong ChatGPT</h3>
 <p>Bạn không cần phải nhớ các thuật ngữ kỹ thuật phức tạp, chỉ cần mở ChatGPT trên điện thoại hoặc máy tính và trò chuyện như với một nhân viên cấp cao:</p>
-<div style="background-color: #f8fafc; border-left: 4px solid #3b82f6; padding: 16px 20px; margin: 20px 0; border-radius: 4px;">
-  <p style="margin-bottom: 8px; font-weight: bold; color: #1e40af;">💬 Ví dụ các câu lệnh bạn có thể hỏi ChatGPT:</p>
-  <ul style="margin: 0; padding-left: 20px; color: #334155;">
+<div class="editorial-callout">
+  <p style="margin-bottom: 8px; font-weight: 600;">Ví dụ các câu lệnh điều hành bạn có thể trao đổi trực tiếp với ChatGPT:</p>
+  <ul style="margin: 0; padding-left: 20px;">
     <li><em>"Hôm nay tổng ngân sách đã tiêu bao nhiêu, chi phí trên mỗi tin nhắn trung bình là bao nhiêu?"</em></li>
     <li><em>"Bài viết mới đăng lúc 9h sáng nay đã được đưa vào chiến dịch nào rồi?"</em></li>
     <li><em>"Nhóm quảng cáo nào đang có ROAS trên 4.0 để mình tăng thêm ngân sách?"</em></li>
@@ -795,7 +769,6 @@ export default function ServiceDetail() {
     setTimeout(() => setShareText("Chia sẻ dịch vụ"), 2000);
   };
 
-  const IconComponent = iconMap[service.icon_name] || Cpu;
   const serviceFaqs = getServiceFaqs(service.slug);
 
   return (
@@ -842,7 +815,7 @@ export default function ServiceDetail() {
             {service.title}
           </h1>
           {service.description && (
-             <p className="text-base md:text-xl text-zinc-600 leading-relaxed max-w-3xl">
+             <p id="tom-tat-nhanh" className="text-base md:text-xl text-zinc-600 leading-relaxed max-w-3xl">
                {service.description}
              </p>
           )}
@@ -851,30 +824,31 @@ export default function ServiceDetail() {
         <motion.section
           id="tong-quan"
           variants={STAGGER_ITEM}
-          className="mb-10 scroll-mt-32 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 sm:p-7 md:mb-12"
+          className="mb-10 scroll-mt-32 rounded-2xl border border-zinc-200 bg-zinc-50 p-6 sm:p-8 md:mb-12"
           aria-labelledby="service-summary-title"
         >
-          <div className="flex flex-col gap-6 md:flex-row md:items-center">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white text-zinc-900 ring-1 ring-zinc-200">
-              <IconComponent className="h-7 w-7" strokeWidth={1.5} />
+          <div className="flex flex-col gap-5">
+            <div className="flex items-center justify-between border-b border-zinc-200/80 dark:border-zinc-800 pb-4">
+              <p id="service-summary-title" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-zinc-600">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+                Thông số triển khai
+              </p>
+              <span className="font-mono text-xs text-zinc-400">TAILORED ARCHITECTURE</span>
             </div>
-            <div className="flex-1">
-              <p id="service-summary-title" className="mb-4 text-xs font-bold uppercase tracking-widest text-zinc-500">Tóm tắt dịch vụ</p>
-              <dl className="grid gap-4 sm:grid-cols-3 sm:divide-x sm:divide-zinc-200">
-                <div className="sm:pr-4">
-                  <dt className="text-xs text-zinc-500">Phạm vi</dt>
-                  <dd className="mt-1 text-sm font-semibold text-zinc-900">Giải pháp theo nhu cầu</dd>
-                </div>
-                <div className="sm:px-4">
-                  <dt className="text-xs text-zinc-500">Hình thức</dt>
-                  <dd className="mt-1 text-sm font-semibold text-zinc-900">Tư vấn & triển khai</dd>
-                </div>
-                <div className="sm:pl-4">
-                  <dt className="text-xs text-zinc-500">Bước đầu tiên</dt>
-                  <dd className="mt-1 text-sm font-semibold text-zinc-900">Trao đổi bài toán</dd>
-                </div>
-              </dl>
-            </div>
+            <dl className="grid gap-5 sm:grid-cols-3 sm:divide-x sm:divide-zinc-200">
+              <div className="sm:pr-6">
+                <dt className="text-xs text-zinc-500">Phạm vi thiết kế</dt>
+                <dd className="mt-1.5 text-sm font-semibold text-zinc-900">May đo theo quy trình thực tế</dd>
+              </div>
+              <div className="sm:px-6">
+                <dt className="text-xs text-zinc-500">Hình thức bàn giao</dt>
+                <dd className="mt-1.5 text-sm font-semibold text-zinc-900">Tư vấn, triển khai & đào tạo</dd>
+              </div>
+              <div className="sm:pl-6">
+                <dt className="text-xs text-zinc-500">Bước khởi động</dt>
+                <dd className="mt-1.5 text-sm font-semibold text-zinc-900">Khảo sát bài toán & dữ liệu</dd>
+              </div>
+            </dl>
           </div>
         </motion.section>
 
@@ -898,7 +872,7 @@ export default function ServiceDetail() {
             <div className="min-w-0 max-w-full lg:col-span-8 space-y-10 md:space-y-16">
                 <motion.div id="chi-tiet" variants={STAGGER_ITEM} className="w-full min-w-0 max-w-full overflow-hidden prose md:prose-lg prose-zinc max-w-none scroll-mt-32 text-base md:text-lg text-zinc-700 leading-relaxed prose-headings:scroll-mt-32 prose-headings:font-serif prose-headings:font-normal prose-a:text-amber-600">
                   {service.content ? (
-                    <div dangerouslySetInnerHTML={{ __html: cleanServiceHtml(service.content) }} />
+                    <div dangerouslySetInnerHTML={{ __html: cleanEditorialHtml(service.content) }} />
                   ) : (
                     <p className="italic text-zinc-500">Đang cập nhật chi tiết dịch vụ...</p>
                   )}
@@ -936,7 +910,7 @@ export default function ServiceDetail() {
           <h2 id="faq-title" className="mb-8 max-w-2xl font-serif text-3xl leading-tight text-zinc-900 md:text-5xl">Câu hỏi thường gặp</h2>
           <div className="divide-y divide-zinc-200 border-y border-zinc-200">
             {serviceFaqs.map((item) => (
-              <details key={item.question} className="group">
+              <details key={item.question} name="service-faq" className="group">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left font-semibold text-zinc-900 marker:content-none md:py-6">
                   <span>{item.question}</span>
                   <ChevronDown size={18} className="shrink-0 text-zinc-500 transition-transform duration-300 group-open:rotate-180" />

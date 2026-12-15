@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { Download, Users, ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import SEO from '../components/SEO';
 import { Link } from 'react-router-dom';
 
@@ -120,10 +120,10 @@ export default function MetaAds() {
                   />
                   <button 
                     type="submit" 
-                    className="w-full sm:w-auto flex items-center justify-center space-x-2 bg-zinc-900 text-white px-8 py-4 rounded-full text-sm font-medium transition-colors hover:bg-zinc-800"
+                    className="group w-full sm:w-auto flex items-center justify-center space-x-2 bg-zinc-900 text-white px-8 py-4 rounded-full text-sm font-medium transition-colors hover:bg-amber-500 hover:text-zinc-950"
                   >
-                    <Download size={18} />
                     <span>Tải Skill Meta Ads Analyzer</span>
+                    <ArrowUpRight size={17} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </button>
                 </div>
               </form>
@@ -132,10 +132,10 @@ export default function MetaAds() {
                 href="https://zalo.me/g/bguamkuy0hcgjpvf9kyp" 
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-center space-x-2 border border-zinc-200 text-zinc-900 px-8 py-4 rounded-full text-sm font-medium transition-colors hover:border-zinc-900 hover:bg-zinc-50 bg-white"
+                className="group w-full flex items-center justify-center space-x-2 border border-zinc-200 text-zinc-900 px-8 py-4 rounded-full text-sm font-medium transition-colors hover:border-zinc-900 hover:bg-zinc-50 bg-white"
               >
-                <Users size={18} />
-                <span>Tham gia nhóm tài nguyên AI (Zalo)</span>
+                <span>Tham gia cộng đồng tài nguyên AI (Zalo)</span>
+                <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
               </a>
             </motion.div>
           </motion.div>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { STAGGER, STAGGER_ITEM } from '../data';
-import { Mail, Facebook, MessageCircle, Phone, ArrowRight, Loader2, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import toast from 'react-hot-toast';
@@ -121,10 +121,10 @@ export default function Contact() {
               <motion.a 
                 variants={STAGGER_ITEM}
                 href="mailto:nguyentronghuu1905@gmail.com"
-                className="inline-flex items-center space-x-2 text-base md:text-lg border-b border-white/30 pb-1 hover:border-white transition-colors"
+                className="group inline-flex items-center space-x-2 text-base md:text-lg border-b border-white/30 pb-1 hover:border-amber-400 hover:text-amber-300 transition-colors"
               >
-                <Mail size={20} />
                 <span>nguyentronghuu1905@gmail.com</span>
+                <ArrowUpRight size={18} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </motion.a>
             </div>
 
@@ -144,20 +144,29 @@ export default function Contact() {
             </motion.dl>
 
             <motion.div variants={STAGGER_ITEM}>
-              <div className="flex flex-col space-y-4">
-                <span className="text-xs uppercase tracking-widest text-zinc-500">Mạng xã hội & Liên hệ nhanh</span>
-                <div className="mt-2 grid gap-3 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
-                  <a href="https://www.facebook.com/nguyen.trong.huu.838820/?locale=vi_VN" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/30 p-3 text-zinc-400 transition-colors hover:border-zinc-500 hover:text-white">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-800"><Facebook size={16} /></div>
-                    <span>Facebook Cá Nhân</span>
+              <div className="flex flex-col">
+                <span className="mb-4 text-xs font-bold uppercase tracking-widest text-zinc-500">Kênh kết nối trực tiếp</span>
+                <div className="divide-y divide-zinc-800 border-y border-zinc-800">
+                  <a href="https://zalo.me/0845555851" target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between py-3.5 text-sm transition-colors hover:text-white">
+                    <span className="font-mono text-xs uppercase tracking-widest text-zinc-500 group-hover:text-amber-400 transition-colors">Zalo trực tiếp</span>
+                    <span className="inline-flex items-center gap-2 font-medium text-zinc-200 group-hover:text-white">
+                      0845 555 851
+                      <ArrowUpRight size={15} className="text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-amber-400" />
+                    </span>
                   </a>
-                  <a href="https://zalo.me/0845555851" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/30 p-3 text-zinc-400 transition-colors hover:border-zinc-500 hover:text-white">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-800"><MessageCircle size={16} /></div>
-                    <span>Zalo: 0845555851</span>
+                  <a href="tel:0845555851" className="group flex items-center justify-between py-3.5 text-sm transition-colors hover:text-white">
+                    <span className="font-mono text-xs uppercase tracking-widest text-zinc-500 group-hover:text-amber-400 transition-colors">Điện thoại</span>
+                    <span className="inline-flex items-center gap-2 font-medium text-zinc-200 group-hover:text-white">
+                      0845 555 851
+                      <ArrowUpRight size={15} className="text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-amber-400" />
+                    </span>
                   </a>
-                  <a href="tel:0845555851" className="flex items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/30 p-3 text-zinc-400 transition-colors hover:border-zinc-500 hover:text-white">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-800"><Phone size={16} /></div>
-                    <span>0845555851</span>
+                  <a href="https://www.facebook.com/nguyen.trong.huu.838820/?locale=vi_VN" target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between py-3.5 text-sm transition-colors hover:text-white">
+                    <span className="font-mono text-xs uppercase tracking-widest text-zinc-500 group-hover:text-amber-400 transition-colors">Facebook</span>
+                    <span className="inline-flex items-center gap-2 font-medium text-zinc-200 group-hover:text-white">
+                      Nguyễn Trọng Hữu
+                      <ArrowUpRight size={15} className="text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-amber-400" />
+                    </span>
                   </a>
                 </div>
               </div>
@@ -167,8 +176,9 @@ export default function Contact() {
           <motion.div variants={STAGGER_ITEM} className="relative rounded-2xl border border-zinc-700 bg-zinc-950/40 p-5 shadow-2xl shadow-black/20 sm:p-7 md:p-8">
             {isSubmitted ? (
               <div className="flex min-h-[520px] flex-col items-center justify-center text-center" role="status" aria-live="polite">
-                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
-                  <CheckCircle2 size={32} />
+                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-400">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                  Yêu cầu đã tiếp nhận
                 </span>
                 <h3 className="mt-6 font-serif text-3xl text-white">Đã nhận yêu cầu của bạn</h3>
                 <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">Thông tin đã được ghi nhận. Bạn cũng có thể liên hệ trực tiếp qua Zalo nếu cần bổ sung tài liệu.</p>
@@ -204,6 +214,7 @@ export default function Contact() {
                   <input 
                     id="contact-email"
                     type="email" 
+                    inputMode="email"
                     autoComplete="email"
                     required
                     value={formData.email}
@@ -218,6 +229,7 @@ export default function Contact() {
                 <input 
                   id="contact-phone"
                   type="tel" 
+                  inputMode="tel"
                   autoComplete="tel"
                   value={formData.phone}
                   onChange={(e) => setFormData({...formData, phone: e.target.value})}

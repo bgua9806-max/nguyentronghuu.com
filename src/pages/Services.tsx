@@ -1,28 +1,15 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, CheckCircle2, Code2, Bot, LineChart, Cpu, Loader2, FileSpreadsheet, Sparkles, MessageSquareText, Share2, Zap } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { supabase } from '../lib/supabase';
 import { optimizeImageUrl } from '../lib/imageUtils';
 import { FADE_UP, STAGGER, STAGGER_ITEM } from '../data';
 
-const iconMap: Record<string, any> = {
-  Code2,
-  Bot,
-  Cpu,
-  LineChart,
-  FileSpreadsheet,
-  Sparkles,
-  MessageSquareText,
-  Share2,
-  Zap
-};
-
 const SERVICES = [
   {
     id: "chatgpt-ads-agent-automation",
-    icon: <Zap className="w-8 h-8 md:w-10 md:h-10 text-zinc-900" strokeWidth={1.5} />,
     title: "Tự Động Hóa Ads với AI Agent Trong ChatGPT",
     description: "Xây dựng hệ thống AI Agent kết nối trực tiếp tài khoản Ads với ChatGPT. Tự động đọc bài đăng mới trên Fanpage, nhận diện từ khóa đưa vào Campaign theo rule, kéo chỉ số realtime và hỏi đáp điều khiển chiến dịch 100% bằng ngôn ngữ tự nhiên.",
     features: [
@@ -34,7 +21,6 @@ const SERVICES = [
   },
   {
     id: "multi-channel-auto-posting",
-    icon: <Share2 className="w-8 h-8 md:w-10 md:h-10 text-zinc-900" strokeWidth={1.5} />,
     title: "Setup Hệ thống Tự Động Đăng Bài Đa Kênh",
     description: "Xây dựng hệ thống tự động hóa phân phối nội dung đa nền tảng (Facebook, TikTok, YouTube Shorts, Reels, Threads, Zalo, LinkedIn). Quản lý tập trung từ Sheets/Notion, AI tối ưu định dạng và đăng tải 24/7.",
     features: [
@@ -46,7 +32,6 @@ const SERVICES = [
   },
   {
     id: "zalo-ai-data-sync",
-    icon: <MessageSquareText className="w-8 h-8 md:w-10 md:h-10 text-zinc-900" strokeWidth={1.5} />,
     title: "Đồng bộ Zalo & AI Bóc tách Dữ liệu sang Sheets / Web App",
     description: "Tự động lắng nghe đa nhóm Zalo cá nhân, dùng AI phân tích bóc tách các trường dữ liệu (SĐT, giá, vị trí, nhu cầu) điền thẳng vào Google Sheets và phát triển Web App tra cứu nhanh trong 1 giây.",
     features: [
@@ -58,7 +43,6 @@ const SERVICES = [
   },
   {
     id: "ai-ads-automation",
-    icon: <Sparkles className="w-8 h-8 md:w-10 md:h-10 text-zinc-900" strokeWidth={1.5} />,
     title: "Chạy Ads với AI & Tự động hóa Chiến dịch",
     description: "Lên chiến dịch Ads bằng câu lệnh kết hợp bộ AI Skill chuyên sâu, tối ưu tệp Dataset & Lookalike AI, tự động giám sát sức khỏe chiến dịch và báo cáo định kỳ qua ChatGPT/Telegram.",
     features: [
@@ -70,7 +54,6 @@ const SERVICES = [
   },
   {
     id: "google-sheets-automation",
-    icon: <FileSpreadsheet className="w-8 h-8 md:w-10 md:h-10 text-zinc-900" strokeWidth={1.5} />,
     title: "Tự động hóa Google Sheets & Apps Script",
     description: "Xây dựng hệ thống tự động hóa quản lý, Mini CRM, đồng bộ Lead Marketing đa kênh và báo cáo tự động trên Google Sheets. Tiết kiệm 90% thời gian nhập liệu thủ công với chi phí tối ưu nhất cho SMEs.",
     features: [
@@ -82,7 +65,6 @@ const SERVICES = [
   },
   {
     id: "web-app",
-    icon: <Code2 className="w-8 h-8 md:w-10 md:h-10 text-zinc-900" strokeWidth={1.5} />,
     title: "Thiết kế Website & Phát triển App",
     description: "Chúng tôi thiết kế website cao cấp chuẩn SEO, xây dựng các hệ thống web app và mobile app tối ưu trải nghiệm người dùng (UI/UX) và tích hợp các giải pháp AI thông minh.",
     features: [
@@ -94,7 +76,6 @@ const SERVICES = [
   },
   {
     id: "ai-automation",
-    icon: <Bot className="w-8 h-8 md:w-10 md:h-10 text-zinc-900" strokeWidth={1.5} />,
     title: "Hệ thống AI & Tự động hoá doanh nghiệp",
     description: "Thiết kế và triển khai các luồng tự động hóa công việc kết hợp AI Agents giúp doanh nghiệp tối ưu hóa chi phí vận hành, loại bỏ 80% tác vụ lặp lại và tăng tốc quy trình.",
     features: [
@@ -106,7 +87,6 @@ const SERVICES = [
   },
   {
     id: "system-architecture",
-    icon: <Cpu className="w-8 h-8 md:w-10 md:h-10 text-zinc-900" strokeWidth={1.5} />,
     title: "Tư vấn & Kiến trúc Hệ thống Công nghệ",
     description: "Cung cấp giải pháp quy hoạch tổng thể công nghệ cho doanh nghiệp. Lựa chọn công nghệ phù hợp với mô hình kinh doanh để đảm bảo khả năng bảo mật, tính ổn định và scale linh hoạt.",
     features: [
@@ -118,7 +98,6 @@ const SERVICES = [
   },
   {
     id: "marketing-growth",
-    icon: <LineChart className="w-8 h-8 md:w-10 md:h-10 text-zinc-900" strokeWidth={1.5} />,
     title: "Chiến lược Marketing & Growth Dữ liệu",
     description: "Xây dựng phễu chuyển đổi toàn diện, từ việc thu hút khách hàng tiềm năng đến chốt đơn. Tối ưu trải nghiệm chuyển đổi (CRO) và kiểm soát ngân sách dựa trên dữ liệu thực tế.",
     features: [
@@ -160,7 +139,6 @@ export default function Services() {
         const matchedService = SERVICES.find(item => item.id === s.slug);
         return {
           id: s.slug,
-          icon: s.icon_name,
           title: s.title,
           description: s.description,
           features: matchedService ? matchedService.features : [],
@@ -168,7 +146,7 @@ export default function Services() {
           cover_image: s.cover_image
         };
       })
-    : SERVICES.map(s => ({ ...s, slug: s.id, icon: s.id === 'web-app' ? 'Code2' : s.id === 'ai-automation' ? 'Bot' : s.id === 'system-architecture' ? 'Cpu' : 'LineChart', cover_image: null }));
+    : SERVICES.map(s => ({ ...s, slug: s.id, cover_image: null }));
 
   return (
     <motion.div
@@ -181,6 +159,7 @@ export default function Services() {
       <SEO 
         title="Dịch vụ Web, App & AI Automation"
         description="Dịch vụ phát triển Web, Mobile App, AI Automation, kiến trúc hệ thống và tư vấn chuyển đổi số theo nhu cầu doanh nghiệp."
+        type="collection"
         url="https://nguyentronghuu.com/services"
         keywords="dịch vụ công nghệ, thiết kế web, lập trình app, AI Automation, n8n, tư vấn chuyển đổi số"
         breadcrumbs={[
@@ -221,9 +200,7 @@ export default function Services() {
               <div className="col-span-1 md:col-span-2 flex justify-center py-12">
                 <Loader2 className="animate-spin text-amber-500" size={32} />
               </div>
-            ) : displayServices.map((service, idx) => {
-              const IconComponent = iconMap[service.icon as string] || Cpu;
-              return (
+            ) : displayServices.map((service, idx) => (
               <motion.div 
                 key={service.id}
                 initial="initial"
@@ -234,48 +211,49 @@ export default function Services() {
               >
                 <Link
                   to={`/services/${service.slug}`}
-                  className="group flex h-full flex-col rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 transition-all duration-500 hover:-translate-y-1 hover:border-amber-300 hover:bg-white hover:shadow-xl hover:shadow-zinc-900/5 sm:p-7"
+                  className="group flex h-full flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 p-6 transition-all duration-500 hover:-translate-y-1 hover:border-amber-400 dark:hover:border-amber-500/60 hover:bg-white hover:shadow-xl hover:shadow-zinc-900/5 sm:p-8"
                 >
                 {service.cover_image ? (
                   <div className="relative mb-7 aspect-[16/10] w-full overflow-hidden rounded-xl bg-zinc-100">
-                    <img src={optimizeImageUrl(service.cover_image, 600)} alt={service.title} className="h-full w-full object-cover transition-all duration-700 group-hover:scale-105 md:grayscale md:group-hover:grayscale-0" />
-                    <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-zinc-700 shadow-sm backdrop-blur-sm">
+                    <img src={optimizeImageUrl(service.cover_image, 600)} alt={service.title} width="600" height="375" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <span className="absolute left-4 top-4 rounded-full border border-zinc-200/70 dark:border-zinc-700/80 bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-zinc-900 shadow-sm backdrop-blur-sm">
                       Giải pháp {String(idx + 1).padStart(2, '0')}
                     </span>
                   </div>
                 ) : (
-                  <div className="mb-7 flex items-start justify-between">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-zinc-200 transition-all duration-500 ease-out group-hover:scale-105 group-hover:bg-amber-100 group-hover:ring-amber-200 md:h-16 md:w-16">
-                      <IconComponent className="h-7 w-7 text-zinc-900 md:h-8 md:w-8" strokeWidth={1.5} />
-                    </div>
-                    <span className="font-mono text-xs text-zinc-400">{String(idx + 1).padStart(2, '0')}</span>
+                  <div className="mb-7 flex items-center justify-between border-b border-zinc-200/70 dark:border-zinc-800 pb-5">
+                    <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">
+                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+                      Giải pháp {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="font-mono text-xs text-zinc-400">/{String(idx + 1).padStart(2, '0')}</span>
                   </div>
                 )}
-                <h3 className="mb-3 font-serif text-2xl leading-tight text-zinc-900 transition-colors group-hover:text-amber-700 md:text-3xl">
+                <h3 className="mb-3 font-serif text-2xl leading-snug text-zinc-950 dark:text-zinc-100 transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400 md:text-3xl">
                   {service.title}
                 </h3>
                 <p className="mb-7 text-sm leading-relaxed text-zinc-600 md:text-base">
                   {service.description}
                 </p>
                 {service.features && service.features.length > 0 && (
-                  <ul className="mb-8 space-y-3 border-t border-zinc-200 pt-6">
+                  <ul className="mb-8 space-y-3 border-t border-zinc-200/80 dark:border-zinc-800 pt-6">
                     {service.features.slice(0, 3).map((feature: string, fIdx: number) => (
                       <li key={fIdx} className="flex items-start text-sm text-zinc-700">
-                        <CheckCircle2 className="mr-3 mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500" />
+                        <span className="mr-3.5 mt-2.5 h-px w-3.5 shrink-0 bg-amber-500" aria-hidden="true" />
                         <span>{feature}</span>
                       </li>
                     ))}
                   </ul>
                 )}
-                <div className="mt-auto flex items-center justify-between border-t border-zinc-200 pt-5 text-sm font-semibold text-zinc-900">
-                  <span>Xem giải pháp</span>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-300 transition-all duration-300 group-hover:border-zinc-950 group-hover:bg-zinc-950 group-hover:text-white">
-                    <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+                <div className="mt-auto flex items-center justify-between border-t border-zinc-200/80 dark:border-zinc-800 pt-5 text-sm font-semibold text-zinc-950 dark:text-zinc-100 transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400">
+                  <span>Xem chi tiết giải pháp</span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-300 dark:border-zinc-700 transition-all duration-300 group-hover:border-zinc-950 group-hover:bg-zinc-950 group-hover:text-white dark:group-hover:border-amber-500 dark:group-hover:bg-amber-500 dark:group-hover:text-zinc-950">
+                    <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </div>
                 </Link>
               </motion.div>
-            )})}
+            ))}
           </div>
         </div>
       </section>

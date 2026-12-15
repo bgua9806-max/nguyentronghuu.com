@@ -1,7 +1,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 
-type PageType = 'website' | 'article' | 'profile' | 'service' | 'project';
+type PageType = 'website' | 'article' | 'profile' | 'service' | 'project' | 'collection';
 
 interface SEOProps {
   title: string;
@@ -12,6 +12,8 @@ interface SEOProps {
   url?: string;
   /** Kept for compatibility with existing CMS fields; Google does not use meta keywords. */
   keywords?: string;
+  keywordsList?: string[];
+  year?: string;
   publishedTime?: string;
   modifiedTime?: string;
   articleSection?: string;
@@ -24,6 +26,36 @@ interface SEOProps {
 const SITE_NAME = 'Nguyễn Trọng Hữu';
 const SITE_URL = 'https://nguyentronghuu.com';
 const DEFAULT_IMAGE = `${SITE_URL}/images/hero-portrait.jpg`;
+
+const PERSON_ENTITY = {
+  '@type': 'Person',
+  '@id': `${SITE_URL}/#person`,
+  name: SITE_NAME,
+  alternateName: 'Nguyen Trong Huu',
+  url: `${SITE_URL}/about`,
+  image: DEFAULT_IMAGE,
+  jobTitle: 'Chuyên gia Tư vấn Giải pháp Công nghệ & AI Automation',
+  knowsAbout: [
+    'AI Automation',
+    'Multi-Agent Systems',
+    'Model Context Protocol (MCP)',
+    'Web Development',
+    'Mobile App Development',
+    'System Architecture',
+    'Technical SEO & GEO',
+    'Chuyển đổi số',
+  ],
+  email: 'mailto:nguyentronghuu1905@gmail.com',
+  telephone: '+84845555851',
+  address: {
+    '@type': 'PostalAddress',
+    addressCountry: 'VN',
+  },
+  sameAs: [
+    'https://www.facebook.com/nguyen.trong.huu.838820/',
+    'https://zalo.me/0845555851',
+  ],
+};
 
 function normalizeCanonical(value?: string) {
   try {
@@ -60,6 +92,8 @@ export default function SEO({
   type = 'website',
   image,
   url,
+  keywordsList,
+  year,
   publishedTime,
   modifiedTime,
   articleSection,
@@ -81,21 +115,13 @@ export default function SEO({
     url: SITE_URL,
     description,
     inLanguage: 'vi-VN',
+    publisher: PERSON_ENTITY,
   } : null;
 
   const personSchema = currentUrl === SITE_URL ? {
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    '@id': `${SITE_URL}/#person`,
-    name: SITE_NAME,
-    alternateName: 'Nguyen Trong Huu',
+    ...PERSON_ENTITY,
     url: SITE_URL,
-    image: DEFAULT_IMAGE,
-    jobTitle: 'AI & Technology Solutions Builder',
-    knowsAbout: ['AI Automation', 'Web Development', 'Mobile App Development', 'System Architecture', 'Chuyển đổi số'],
-    email: 'mailto:nguyentronghuu1905@gmail.com',
-    telephone: '+84845555851',
-    sameAs: ['https://www.facebook.com/nguyen.trong.huu.838820/', 'https://zalo.me/0845555851'],
   } : null;
 
   const articleSchema = type === 'article' ? {
@@ -106,13 +132,18 @@ export default function SEO({
     image: finalImage,
     url: currentUrl,
     mainEntityOfPage: { '@type': 'WebPage', '@id': currentUrl },
+    isPartOf: { '@id': `${SITE_URL}/#website` },
     datePublished: publishedTime,
     dateModified: modifiedTime || publishedTime,
     articleSection,
     wordCount,
     inLanguage: 'vi-VN',
-    author: { '@id': `${SITE_URL}/#person` },
-    publisher: { '@id': `${SITE_URL}/#person` },
+    author: PERSON_ENTITY,
+    publisher: PERSON_ENTITY,
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['h1', '#tom-tat-nhanh'],
+    },
   } : null;
 
   const serviceSchema = type === 'service' ? {
@@ -124,7 +155,11 @@ export default function SEO({
     image: finalImage,
     serviceType: title,
     areaServed: { '@type': 'Country', name: 'Việt Nam' },
-    provider: { '@id': `${SITE_URL}/#person` },
+    provider: PERSON_ENTITY,
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['h1', '#tom-tat-nhanh'],
+    },
   } : null;
 
   const projectSchema = type === 'project' ? {
@@ -134,8 +169,12 @@ export default function SEO({
     description,
     url: currentUrl,
     image: finalImage,
-    creator: { '@id': `${SITE_URL}/#person` },
+    creator: PERSON_ENTITY,
+    author: PERSON_ENTITY,
     inLanguage: 'vi-VN',
+    ...(year ? { dateCreated: year } : {}),
+    ...(articleSection ? { about: articleSection } : {}),
+    ...(keywordsList?.length ? { keywords: keywordsList.join(', ') } : {}),
   } : null;
 
   const profileSchema = type === 'profile' ? {
@@ -144,18 +183,29 @@ export default function SEO({
     name: title,
     description,
     url: currentUrl,
-    mainEntity: {
-      '@type': 'Person',
-      '@id': `${SITE_URL}/#person`,
-      name: SITE_NAME,
-      alternateName: 'Nguyen Trong Huu',
-      url: SITE_URL,
-      image: DEFAULT_IMAGE,
-      jobTitle: 'AI & Technology Solutions Builder',
-      email: 'mailto:nguyentronghuu1905@gmail.com',
-      telephone: '+84845555851',
-      sameAs: ['https://www.facebook.com/nguyen.trong.huu.838820/', 'https://zalo.me/0845555851'],
-    },
+    inLanguage: 'vi-VN',
+    mainEntity: PERSON_ENTITY,
+  } : null;
+
+  const collectionSchema = type === 'collection' ? {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: title,
+    description,
+    url: currentUrl,
+    inLanguage: 'vi-VN',
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    author: PERSON_ENTITY,
+  } : null;
+
+  const genericWebPageSchema = !noIndex && type === 'website' && currentUrl !== SITE_URL ? {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: currentUrl,
+    inLanguage: 'vi-VN',
+    isPartOf: { '@id': `${SITE_URL}/#website` },
   } : null;
 
   const breadcrumbSchema = breadcrumbs?.length ? {
@@ -183,7 +233,18 @@ export default function SEO({
     })),
   } : null;
 
-  const schemas = [websiteSchema, personSchema, articleSchema, serviceSchema, projectSchema, profileSchema, breadcrumbSchema, faqSchema].filter(Boolean);
+  const schemas = [
+    websiteSchema,
+    personSchema,
+    articleSchema,
+    serviceSchema,
+    projectSchema,
+    profileSchema,
+    collectionSchema,
+    genericWebPageSchema,
+    breadcrumbSchema,
+    faqSchema,
+  ].filter(Boolean);
 
   return (
     <Helmet>
@@ -192,6 +253,8 @@ export default function SEO({
       <meta name="author" content={name} />
       <meta name="robots" content={noIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
       <link rel="canonical" href={currentUrl} />
+      {!noIndex && <link rel="alternate" hrefLang="vi-VN" href={currentUrl} />}
+      {!noIndex && <link rel="alternate" hrefLang="x-default" href={currentUrl} />}
       <html lang="vi" />
 
       <meta property="og:type" content={type === 'article' ? 'article' : 'website'} />
@@ -200,6 +263,7 @@ export default function SEO({
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={finalImage} />
+      <meta property="og:image:alt" content={fullTitle} />
       <meta property="og:url" content={currentUrl} />
       {publishedTime && <meta property="article:published_time" content={publishedTime} />}
       {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}

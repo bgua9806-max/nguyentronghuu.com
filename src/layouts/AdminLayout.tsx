@@ -120,8 +120,7 @@ export default function AdminLayout() {
 
           setNotifications(prev => [newNotif, ...prev]);
           toast.success(`Khách hàng mới: ${newContact.name} vừa gửi lời nhắn!`, {
-            duration: 5000,
-            icon: '🔔'
+            duration: 5000
           });
         }
       )

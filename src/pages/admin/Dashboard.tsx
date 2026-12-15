@@ -152,7 +152,7 @@ export default function Dashboard() {
                 <div key={post.id} className="group flex items-center justify-between p-6 sm:px-8 transition-colors hover:bg-zinc-50/50">
                   <div className="flex items-center gap-4 min-w-0">
                     <div className="hidden h-12 w-12 shrink-0 overflow-hidden rounded-sm border border-zinc-100 bg-zinc-50 sm:block relative">
-                       <img src={post.cover_image || 'https://via.placeholder.com/100'} alt="" className="h-full w-full object-cover grayscale transition-all duration-500 group-hover:grayscale-0 group-hover:scale-110" />
+                       <img src={post.cover_image || '/images/agenthub-cover.webp'} alt="" className="h-full w-full object-cover grayscale transition-all duration-500 group-hover:grayscale-0 group-hover:scale-110" />
                        <div className="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-sm" />
                     </div>
                     <div className="min-w-0">

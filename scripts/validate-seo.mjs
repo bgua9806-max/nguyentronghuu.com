@@ -3,6 +3,7 @@ import path from 'node:path';
 
 const DIST_DIR = path.resolve('dist');
 const failures = [];
+const DECORATIVE_EMOJI_REGEX = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 
 const walk = async (directory) => {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -28,7 +29,16 @@ for (const file of htmlFiles) {
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
   for (const [index, match] of schemas.entries()) {
     try {
-      JSON.parse(match[1]);
+      const parsed = JSON.parse(match[1]);
+      const checkEntity = (node) => {
+        if (!node || typeof node !== 'object') return;
+        for (const key of ['author', 'creator', 'provider']) {
+          if (node[key] && typeof node[key] === 'object' && !node[key].name) {
+            failures.push(`${relative}: JSON-LD ${key} is missing inline Person name (dangling @id)`);
+          }
+        }
+      };
+      checkEntity(parsed);
     } catch (error) {
       failures.push(`${relative}: JSON-LD block ${index + 1} is invalid (${error.message})`);
     }
@@ -51,6 +61,14 @@ for (const file of htmlFiles) {
   if (!rootHtml.includes('data-prerendered="true"')) failures.push(`${relative}: full prerendered content is missing`);
   if (h1Count !== 1) failures.push(`${relative}: expected one prerendered H1, found ${h1Count}`);
   if (wordCount < 20) failures.push(`${relative}: prerendered content is too thin (${wordCount} words)`);
+
+  const isDetailContent = relative.startsWith('blog/') || relative.startsWith('projects/') || relative.startsWith('services/');
+  if (isDetailContent && wordCount < 250) {
+    failures.push(`${relative}: detail content is incomplete (${wordCount} words < 250 minimum)`);
+  }
+  if (DECORATIVE_EMOJI_REGEX.test(rootHtml)) {
+    failures.push(`${relative}: contains decorative emoji in prerendered HTML`);
+  }
   if (relative.startsWith('services/') && !html.includes('"@type":"FAQPage"')) {
     failures.push(`${relative}: service page is missing FAQPage schema`);
   }
@@ -61,15 +79,27 @@ const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => m
 if (sitemapUrls.length < 10) failures.push(`sitemap.xml: unexpectedly contains only ${sitemapUrls.length} URLs`);
 if (new Set(sitemapUrls).size !== sitemapUrls.length) failures.push('sitemap.xml: contains duplicate URLs');
 
+const robotsTxt = await readFile(path.join(DIST_DIR, 'robots.txt'), 'utf8');
+for (const agent of ['OAI-SearchBot', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'Sitemap:']) {
+  if (!robotsTxt.includes(agent)) {
+    failures.push(`robots.txt: missing required GEO directive (${agent})`);
+  }
+}
+
 const llmsTxt = await readFile(path.join(DIST_DIR, 'llms.txt'), 'utf8');
-if (!llmsTxt.includes('# Nguyễn Trọng Hữu') || !llmsTxt.includes('## Dịch vụ') || !llmsTxt.includes('## Bài viết')) {
-  failures.push('llms.txt: required identity or content sections are missing');
+if (!llmsTxt.includes('# Nguyễn Trọng Hữu') || !llmsTxt.includes('## Dịch vụ') || !llmsTxt.includes('llms-full.txt')) {
+  failures.push('llms.txt: required identity, sections, or llms-full.txt link are missing');
+}
+
+const llmsFullTxt = await readFile(path.join(DIST_DIR, 'llms-full.txt'), 'utf8');
+if (llmsFullTxt.length < 20000 || !llmsFullTxt.includes('# PHẦN 2: CASE STUDY DỰ ÁN TIÊU BIỂU')) {
+  failures.push('llms-full.txt: corpus is unexpectedly short or missing sections');
 }
 
 if (failures.length) {
-  console.error(`SEO validation failed with ${failures.length} issue(s):`);
+  console.error(`SEO & GEO validation failed with ${failures.length} issue(s):`);
   failures.forEach((failure) => console.error(`- ${failure}`));
   process.exit(1);
 }
 
-console.log(`SEO validation passed for ${htmlFiles.length} HTML files and ${sitemapUrls.length} sitemap URLs.`);
+console.log(`SEO & GEO validation passed for ${htmlFiles.length} HTML files, ${sitemapUrls.length} sitemap URLs, llms.txt, and llms-full.txt.`);

@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { FADE_UP, STAGGER, STAGGER_ITEM } from '../data';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { supabase } from '../lib/supabase';
+import { optimizeImageUrl } from '../lib/imageUtils';
 
 const EXPERIENCES = [
   {
@@ -427,7 +428,7 @@ export default function About() {
                 >
                   <div className="w-full aspect-video overflow-hidden rounded-2xl bg-zinc-100">
                     <img 
-                      src={post.cover_image || 'https://via.placeholder.com/600x400'} 
+                      src={optimizeImageUrl(post.cover_image || '/images/agenthub-cover.webp', 600)} 
                       alt={post.title} 
                       width="600" height="338"
                       loading="lazy"
