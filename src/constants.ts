@@ -45,6 +45,15 @@ export const COPYRIGHT_TEXT = `© ${new Date().getFullYear()} Nguyễn Trọng H
 
 export const FALLBACK_FEATURED_PROJECTS = [
   {
+    id: 12,
+    title: 'Worktree X: Hệ điều hành Công việc AI Song Động Cơ, Trợ Lý Zalo 2 Chiều & "Bộ Não Số 2" Doanh Nghiệp',
+    slug: "worktree-x",
+    category: "AI Workspace / Bidirectional Zalo Bot / MCP & Knowledge Hub",
+    year: "2026",
+    cover_image: "/images/worktree-x-cover.webp",
+    seo_description: "Không gian điều hành công việc Zero-Framework tốc độ tức thì tích hợp AI Song Động Cơ (Claude Code + Google Antigravity), Trợ lý Zalo 2 chiều tự nhiên, Kho tri thức FTS5 phân quyền 5 cấp, tự xuất báo cáo Word/Excel/PPTX 16:9 và cấp phòng Google Meet công khai dưới 15ms."
+  },
+  {
     id: 14,
     title: "MausBot × HaLong Social: Hệ sinh thái Điều phối Đa Tác Tử 24/7 qua MCP, CSKH AI & Tự Động Hóa Đa Kênh",
     slug: "mausbot-halong-social",
@@ -61,19 +70,19 @@ export const FALLBACK_FEATURED_PROJECTS = [
     year: "2026",
     cover_image: "/images/agenthub-cover.webp",
     seo_description: "Nền tảng AI Workspace hợp nhất đội ngũ 6+ trợ lý AI chuyên biệt theo phòng ban, Kho tri thức RAG tiếng Việt, Trình tạo & đọc tài liệu Word/Excel trực tiếp và Chat nội bộ nhóm tích hợp phê duyệt Webhook 2 chiều bảo mật HMAC-SHA256."
-  },
-  {
-    id: 12,
-    title: "WorkTree X: Hệ thống Điều hành Công việc & Quản trị Đa Doanh nghiệp",
-    slug: "worktree-x",
-    category: "Web App / Multi-Tenant SaaS / Enterprise Workspace",
-    year: "2026",
-    cover_image: "/images/worktree-cover.webp",
-    seo_description: "Không gian điều hành công việc, quản lý dự án & phân quyền đa cấp theo cây tổ chức, tích hợp 7 chế độ xem trực quan, đồng bộ Realtime và kiến trúc bảo mật Multi-Tenant chuẩn SaaS."
   }
 ];
 
 export const FALLBACK_LATEST_POSTS = [
+  {
+    id: 19,
+    title: 'Bên Trong Kiến Trúc Worktree X Thế Hệ Mới: Hợp Nhất Quản Trị Dự Án, AI Song Động Cơ, Zalo 2 Chiều & "Bộ Não Số 2" FTS5',
+    slug: "worktree-x-he-thong-dieu-hanh-cong-viec-da-doanh-nghiep",
+    category: "AI Workspace & Architecture",
+    cover_image: "/images/worktree-x-blog-cover.webp",
+    created_at: "2026-12-15T16:30:00.000Z",
+    reading_minutes: 8
+  },
   {
     id: 21,
     title: "Giải Mã Kiến Trúc Chạy AI Agent 24/7 Mà Không 'Đốt' Token: Kết Hợp MausBot, Giao Thức MCP & Hệ Thống Quản Trị Riêng",
@@ -90,15 +99,6 @@ export const FALLBACK_LATEST_POSTS = [
     category: "AI Agent & SaaS",
     cover_image: "/images/agenthub-cover.webp",
     created_at: "2026-10-28T00:00:00.000Z",
-    reading_minutes: 6
-  },
-  {
-    id: 19,
-    title: "WorkTree X: Hành trình xây dựng không gian điều hành công việc và quản trị doanh nghiệp chuẩn Multi-Tenant SaaS",
-    slug: "worktree-x-he-thong-dieu-hanh-cong-viec-da-doanh-nghiep",
-    category: "Product & SaaS",
-    cover_image: "/images/worktree-cover.webp",
-    created_at: "2026-09-23T00:00:00.000Z",
     reading_minutes: 6
   }
 ];
