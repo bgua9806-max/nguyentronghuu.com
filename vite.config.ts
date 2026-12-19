@@ -51,10 +51,21 @@ export default defineConfig(({mode}) => {
       cssCodeSplit: false,
       rollupOptions: {
         output: {
-          manualChunks: {
-            vendor: ['react', 'react-dom', 'react-router-dom'],
-            motion: ['motion/react'],
-            db: ['@supabase/supabase-js']
+          manualChunks(id) {
+            if (
+              id.includes('node_modules/react/') ||
+              id.includes('node_modules/react-dom/') ||
+              id.includes('node_modules/react-router') ||
+              id.includes('node_modules/scheduler/')
+            ) {
+              return 'vendor';
+            }
+            if (id.includes('node_modules/motion/') || id.includes('node_modules/framer-motion/')) {
+              return 'motion';
+            }
+            if (id.includes('node_modules/@supabase/')) {
+              return 'db';
+            }
           }
         }
       }

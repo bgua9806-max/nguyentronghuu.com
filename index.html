@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="vi">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <!-- Deferred Google Tag Manager & Google Ads (off critical rendering path) -->
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -27,16 +30,13 @@
         });
         window.addEventListener('load', function() {
           if ('requestIdleCallback' in window) {
-            requestIdleCallback(function() { setTimeout(loadAnalytics, 2500); }, { timeout: 3500 });
+            requestIdleCallback(function() { setTimeout(loadAnalytics, 6500); }, { timeout: 7500 });
           } else {
-            setTimeout(loadAnalytics, 3500);
+            setTimeout(loadAnalytics, 7000);
           }
         }, { once: true });
       })();
     </script>
-
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Immediate Theme & JS Detection to prevent FOUC (Flash of Unstyled Content) -->
     <script>
@@ -111,19 +111,14 @@
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href="https://nguyentronghuu.com" />
     
-    <!-- Performance: Preconnect to critical origins -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Performance: Critical self-hosted WOFF2 font preloads & LCP image preload -->
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-vietnamese.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/playfair-display-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/playfair-display-vietnamese.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/playfair-display-italic-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" href="/avatar.webp" type="image/webp" imagesrcset="/avatar-400w.webp 400w, /avatar.webp 680w" imagesizes="(max-width: 767px) 300px, 340px" fetchpriority="high" />
     <link rel="dns-prefetch" href="https://bkcezcctprlwykvljbee.supabase.co" />
-    
-    <!-- LCP Image Preload (Desktop only — on mobile hero text is above the fold) -->
-    <link rel="preload" as="image" href="/avatar.webp" type="image/webp" media="(min-width: 768px)" fetchpriority="high" />
-    
-    <!-- Non-blocking Fonts -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" />
-    </noscript>
     
     <!-- Favicon (Multi-format for all browsers & devices) -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
