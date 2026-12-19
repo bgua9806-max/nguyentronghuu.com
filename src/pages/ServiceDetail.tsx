@@ -796,9 +796,9 @@ export default function ServiceDetail() {
       <header className="mb-8 md:mb-12 flex items-center">
         <Link 
           to="/services"
-          className="group inline-flex items-center space-x-3 text-sm font-bold text-zinc-500 hover:text-zinc-900 active:scale-95 transition-all"
+          className="group inline-flex items-center space-x-3 text-sm font-bold text-zinc-500 hover:text-zinc-950 dark:hover:text-white active:scale-95 transition-all"
         >
-          <span className="w-10 h-10 flex items-center justify-center rounded-full border border-zinc-200 bg-zinc-50 group-hover:bg-zinc-100 group-hover:border-zinc-300 transition-all shrink-0">
+          <span className="w-10 h-10 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-800 group-hover:border-zinc-300 dark:group-hover:border-amber-500/60 transition-all shrink-0">
             <ArrowLeft size={16} />
           </span>
           <span>Trở lại Dịch vụ</span>
@@ -861,10 +861,10 @@ export default function ServiceDetail() {
         <nav className="mb-10 rounded-xl border border-zinc-200 bg-white p-5 lg:hidden" aria-label="Mục lục trang dịch vụ">
           <p className="mb-4 text-xs font-bold uppercase tracking-widest text-zinc-500">Trong trang này</p>
           <div className="grid grid-cols-2 gap-2 text-sm font-medium text-zinc-700">
-            <a href="#tong-quan" className="rounded-lg bg-zinc-50 px-3 py-2.5 hover:text-amber-700">Tổng quan</a>
-            <a href="#chi-tiet" className="rounded-lg bg-zinc-50 px-3 py-2.5 hover:text-amber-700">Chi tiết</a>
-            <a href="#cau-hoi" className="rounded-lg bg-zinc-50 px-3 py-2.5 hover:text-amber-700">Câu hỏi</a>
-            <a href="#nhan-tu-van" className="rounded-lg bg-zinc-50 px-3 py-2.5 hover:text-amber-700">Nhận tư vấn</a>
+            <a href="#tong-quan" className="rounded-lg bg-zinc-50 dark:bg-zinc-800/80 px-3 py-2.5 hover:text-amber-700 dark:hover:text-amber-400">Tổng quan</a>
+            <a href="#chi-tiet" className="rounded-lg bg-zinc-50 dark:bg-zinc-800/80 px-3 py-2.5 hover:text-amber-700 dark:hover:text-amber-400">Chi tiết</a>
+            <a href="#cau-hoi" className="rounded-lg bg-zinc-50 dark:bg-zinc-800/80 px-3 py-2.5 hover:text-amber-700 dark:hover:text-amber-400">Câu hỏi</a>
+            <a href="#nhan-tu-van" className="rounded-lg bg-zinc-50 dark:bg-zinc-800/80 px-3 py-2.5 hover:text-amber-700 dark:hover:text-amber-400">Nhận tư vấn</a>
           </div>
         </nav>
 
@@ -883,21 +883,21 @@ export default function ServiceDetail() {
                 <nav className="hidden rounded-xl border border-zinc-200 bg-white p-6 lg:block" aria-label="Mục lục trang dịch vụ">
                   <p className="mb-4 text-xs font-bold uppercase tracking-widest text-zinc-500">Trong trang này</p>
                   <div className="space-y-1 text-sm font-medium text-zinc-700">
-                    <a href="#tong-quan" className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-zinc-50 hover:text-amber-700">01 · Tổng quan</a>
-                    <a href="#chi-tiet" className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-zinc-50 hover:text-amber-700">02 · Chi tiết giải pháp</a>
-                    <a href="#cau-hoi" className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-zinc-50 hover:text-amber-700">03 · Câu hỏi thường gặp</a>
-                    <a href="#nhan-tu-van" className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-zinc-50 hover:text-amber-700">04 · Nhận tư vấn</a>
+                    <a href="#tong-quan" className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-amber-700 dark:hover:text-amber-400">01 · Tổng quan</a>
+                    <a href="#chi-tiet" className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-amber-700 dark:hover:text-amber-400">02 · Chi tiết giải pháp</a>
+                    <a href="#cau-hoi" className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-amber-700 dark:hover:text-amber-400">03 · Câu hỏi thường gặp</a>
+                    <a href="#nhan-tu-van" className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-amber-700 dark:hover:text-amber-400">04 · Nhận tư vấn</a>
                   </div>
                 </nav>
                 <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-8 md:p-10">
                   <h4 className="font-serif text-2xl md:text-3xl text-zinc-900 mb-4 leading-tight">
-                    Bạn cần triển khai <br/><span className="italic text-zinc-500 font-light">giải pháp này?</span>
+                    Bạn cần triển khai <br/><span className="italic text-zinc-500 dark:text-amber-400/90 font-light">giải pháp này?</span>
                   </h4>
                   <p className="text-zinc-600 mb-8 leading-relaxed text-sm md:text-base">
                     Để lại yêu cầu, mình sẽ phân tích và đề xuất lộ trình thực hiện cụ thể cho doanh nghiệp của bạn.
                   </p>
                   
-                  <Link to="/contact" className="group flex items-center justify-center w-full rounded-full py-4 bg-zinc-900 text-white text-sm uppercase tracking-widest font-bold transition-all hover:bg-amber-600 active:scale-95">
+                  <Link to="/contact" className="group flex items-center justify-center w-full rounded-full py-4 bg-zinc-950 dark:bg-amber-500 text-white dark:text-zinc-950 text-sm uppercase tracking-widest font-bold transition-all hover:bg-amber-500 hover:text-zinc-950 dark:hover:bg-amber-400 active:scale-95">
                     <span>Liên hệ tư vấn</span>
                     <ArrowRight size={16} className="ml-2 transform group-hover:translate-x-1 transition-transform" />
                   </Link>
@@ -921,7 +921,7 @@ export default function ServiceDetail() {
           </div>
         </motion.section>
 
-        <motion.section id="nhan-tu-van" variants={STAGGER_ITEM} className="mt-16 scroll-mt-32 overflow-hidden rounded-2xl bg-zinc-950 px-6 py-10 text-white md:mt-24 md:px-10 md:py-12" aria-labelledby="consultation-title">
+        <motion.section id="nhan-tu-van" variants={STAGGER_ITEM} className="mt-16 scroll-mt-32 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 dark:bg-zinc-900/90 px-6 py-10 text-white md:mt-24 md:px-10 md:py-12" aria-labelledby="consultation-title">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-center">
             <div className="max-w-2xl">
               <p className="mb-3 text-xs font-bold uppercase tracking-widest text-amber-400">Bước tiếp theo</p>
@@ -938,7 +938,7 @@ export default function ServiceDetail() {
         <motion.div variants={STAGGER_ITEM} className="mt-12 md:mt-16 pt-8 border-t border-zinc-200">
            <button 
              onClick={handleShare}
-             className="flex items-center space-x-2 px-5 py-3 md:px-4 md:py-2 rounded-full border border-zinc-200 bg-transparent text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 active:scale-95 transition-all w-full md:w-auto justify-center"
+             className="flex items-center space-x-2 px-5 py-3 md:px-4 md:py-2 rounded-full border border-zinc-200 dark:border-zinc-800 bg-transparent text-zinc-600 hover:border-amber-400 dark:hover:border-amber-500/60 hover:text-zinc-900 dark:hover:text-white active:scale-95 transition-all w-full md:w-auto justify-center"
            >
              <Share2 size={18} />
              <span className="font-bold">{shareText}</span>

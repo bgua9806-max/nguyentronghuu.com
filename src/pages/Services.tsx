@@ -214,21 +214,17 @@ export default function Services() {
                   className="group flex h-full flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 p-6 transition-all duration-500 hover:-translate-y-1 hover:border-amber-400 dark:hover:border-amber-500/60 hover:bg-white hover:shadow-xl hover:shadow-zinc-900/5 sm:p-8"
                 >
                 {service.cover_image ? (
-                  <div className="relative mb-7 aspect-[16/10] w-full overflow-hidden rounded-xl bg-zinc-100">
+                  <div className="relative mb-6 aspect-[16/10] w-full overflow-hidden rounded-xl border border-zinc-200/70 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-950">
                     <img src={optimizeImageUrl(service.cover_image, 600)} alt={service.title} width="600" height="375" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                    <span className="absolute left-4 top-4 rounded-full border border-zinc-200/70 dark:border-zinc-700/80 bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-zinc-900 shadow-sm backdrop-blur-sm">
-                      Giải pháp {String(idx + 1).padStart(2, '0')}
-                    </span>
                   </div>
-                ) : (
-                  <div className="mb-7 flex items-center justify-between border-b border-zinc-200/70 dark:border-zinc-800 pb-5">
-                    <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">
-                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-                      Giải pháp {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span className="font-mono text-xs text-zinc-400">/{String(idx + 1).padStart(2, '0')}</span>
-                  </div>
-                )}
+                ) : null}
+                <div className="mb-4 flex items-center justify-between border-b border-zinc-200/70 dark:border-zinc-800 pb-3.5">
+                  <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-400">
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+                    Giải pháp {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span className="font-mono text-xs text-zinc-400">/{String(idx + 1).padStart(2, '0')}</span>
+                </div>
                 <h3 className="mb-3 font-serif text-2xl leading-snug text-zinc-950 dark:text-zinc-100 transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400 md:text-3xl">
                   {service.title}
                 </h3>
@@ -259,7 +255,7 @@ export default function Services() {
       </section>
 
       {/* Philosophy/Approach Section */}
-      <section className="py-20 md:py-24 px-5 md:px-12 bg-zinc-900 text-white">
+      <section className="py-20 md:py-24 px-5 md:px-12 bg-zinc-900 dark:bg-zinc-900/80 border-y border-zinc-800 text-white" style={{ colorScheme: 'dark' }}>
         <div className="max-w-4xl mx-auto text-center">
           <motion.div
             initial="initial"
@@ -295,7 +291,7 @@ export default function Services() {
             </p>
             <Link 
               to="/contact"
-              className="inline-flex items-center justify-center space-x-3 bg-zinc-900 text-white px-8 py-4 w-full md:w-auto rounded-full text-sm font-bold active:scale-95 md:hover:scale-105 transition-all duration-300 shadow-xl shadow-black/10"
+              className="inline-flex items-center justify-center space-x-3 bg-zinc-950 dark:bg-amber-500 text-white dark:text-zinc-950 hover:bg-amber-500 hover:text-zinc-950 dark:hover:bg-amber-400 px-8 py-4 w-full md:w-auto rounded-full text-sm font-bold active:scale-95 md:hover:-translate-y-0.5 transition-all duration-300 shadow-xl shadow-black/10"
             >
               <span>Liên hệ ngay</span>
               <ArrowRight size={18} />

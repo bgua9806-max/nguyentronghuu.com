@@ -88,6 +88,7 @@ export default function Contact() {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
       className="pt-32 pb-24 md:py-32 bg-zinc-900 text-white px-6 md:px-12 min-h-screen flex flex-col justify-center"
+      style={{ colorScheme: 'dark' }}
     >
       <SEO 
         title="Liên hệ tư vấn giải pháp công nghệ"
@@ -103,7 +104,7 @@ export default function Contact() {
       <div className="max-w-6xl mx-auto w-full">
         <motion.div
           initial="initial"
-          whileInView="whileInView"
+          animate="whileInView"
           variants={STAGGER}
           className="grid grid-cols-1 gap-14 md:grid-cols-2 md:gap-20 lg:gap-24"
         >

@@ -156,20 +156,21 @@ export default function About() {
       <section className="pt-28 pb-16 md:pt-40 md:pb-32 px-6 md:px-12 max-w-7xl mx-auto border-b border-zinc-100">
         <motion.div 
           initial="initial"
-          whileInView="whileInView"
+          animate="whileInView"
           variants={FADE_UP}
           className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center"
         >
           <div className="w-full max-w-[350px] lg:max-w-[400px] mx-auto">
-             <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-zinc-100 relative shadow-xl">
+             <div className="aspect-[3/4] rounded-2xl overflow-hidden border border-zinc-200/80 dark:border-zinc-800 bg-zinc-100 relative shadow-xl">
                <img 
                  src="/avatar.webp" 
                  alt="Nguyễn Trọng Hữu - Chuyên gia Công nghệ & AI Automation" 
                  width="400" height="533"
                  className="w-full h-full object-cover hover:scale-105 transition-all duration-700"
                />
-               <div className="absolute bottom-6 right-6">
-                 <span className="text-2xl md:text-3xl text-zinc-700/80 italic" style={{ fontFamily: "'Playfair Display', 'Georgia', cursive" }}>Trọng Hữu</span>
+               <div className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full border border-zinc-200/80 dark:border-zinc-700 bg-white/95 dark:bg-zinc-900/95 px-3.5 py-1.5 shadow-md backdrop-blur-sm">
+                 <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+                 <span className="font-serif text-sm italic font-medium text-zinc-900 dark:text-zinc-100">Nguyễn Trọng Hữu</span>
                </div>
              </div>
           </div>
@@ -193,7 +194,7 @@ export default function About() {
         <div className="max-w-7xl mx-auto">
           <motion.div 
             initial="initial"
-            whileInView="whileInView"
+            whileInView="whileInView" viewport={{ once: true, amount: 0.05 }}
             variants={STAGGER}
             className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12"
           >
@@ -217,7 +218,7 @@ export default function About() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
           <motion.div 
             initial="initial"
-            whileInView="whileInView"
+            whileInView="whileInView" viewport={{ once: true, amount: 0.05 }}
             variants={FADE_UP}
             className="lg:col-span-4"
           >
@@ -229,14 +230,14 @@ export default function About() {
 
           <motion.div 
             initial="initial"
-            whileInView="whileInView"
+            whileInView="whileInView" viewport={{ once: true, amount: 0.05 }}
             variants={STAGGER}
             className="lg:col-span-8 space-y-12 md:space-y-16"
           >
             {EXPERIENCES.map((exp, idx) => (
               <motion.div key={idx} variants={STAGGER_ITEM} className="relative pl-8 md:pl-10">
-                <div className="absolute left-0 top-2 w-3 h-3 bg-zinc-200 rounded-full"></div>
-                <div className="absolute left-[5px] top-5 w-[1px] h-full bg-zinc-100 last:hidden"></div>
+                <div className="absolute left-0 top-2 w-3 h-3 bg-amber-500/80 ring-4 ring-amber-500/15 rounded-full"></div>
+                <div className="absolute left-[5px] top-5 w-[1px] h-full bg-zinc-200 dark:bg-zinc-800 last:hidden"></div>
                 
                 <span className="text-sm font-medium text-zinc-500 block mb-2">{exp.period}</span>
                 <h4 className="text-xl md:text-2xl font-serif text-zinc-900 mb-2">{exp.role}</h4>
@@ -256,7 +257,7 @@ export default function About() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
           <motion.div 
             initial="initial"
-            whileInView="whileInView"
+            whileInView="whileInView" viewport={{ once: true, amount: 0.05 }}
             variants={FADE_UP}
             className="lg:col-span-4"
           >
@@ -268,7 +269,7 @@ export default function About() {
 
           <motion.div 
             initial="initial"
-            whileInView="whileInView"
+            whileInView="whileInView" viewport={{ once: true, amount: 0.05 }}
             variants={STAGGER}
             className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-12"
           >
@@ -296,7 +297,7 @@ export default function About() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
           <motion.div 
             initial="initial"
-            whileInView="whileInView"
+            whileInView="whileInView" viewport={{ once: true, amount: 0.05 }}
             variants={FADE_UP}
             className="lg:col-span-4"
           >
@@ -308,7 +309,7 @@ export default function About() {
           
           <motion.div 
             initial="initial"
-            whileInView="whileInView"
+            whileInView="whileInView" viewport={{ once: true, amount: 0.05 }}
             variants={STAGGER}
             className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16"
           >
@@ -319,11 +320,11 @@ export default function About() {
                 className="group relative pt-8"
               >
                 {/* Accent top line */}
-                <div className="absolute top-0 left-0 w-full h-[1px] bg-zinc-200 group-hover:bg-zinc-900 transition-colors duration-500"></div>
+                <div className="absolute top-0 left-0 w-full h-[1px] bg-zinc-200 dark:bg-zinc-800 group-hover:bg-zinc-900 dark:group-hover:bg-amber-500 transition-colors duration-500"></div>
                 
                 <div className="flex flex-col h-full">
                   <div className="flex items-baseline space-x-4 mb-8">
-                    <span className="text-3xl md:text-4xl font-serif text-zinc-300 group-hover:text-zinc-900 transition-colors duration-500">
+                    <span className="text-3xl md:text-4xl font-serif text-zinc-300 dark:text-zinc-600 group-hover:text-zinc-900 dark:group-hover:text-amber-400 transition-colors duration-500">
                       0{idx + 1}.
                     </span>
                     <h4 className="text-xl md:text-2xl font-serif text-zinc-900">{group.category}</h4>
@@ -331,8 +332,8 @@ export default function About() {
                   
                   <ul className="space-y-4">
                     {group.items.map((item, itemIdx) => (
-                      <li key={itemIdx} className="flex items-start text-zinc-600 group-hover:text-zinc-900 transition-colors duration-300 text-sm md:text-base">
-                        <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 group-hover:bg-amber-500 mt-2 mr-4 flex-shrink-0 transition-colors duration-300"></span>
+                      <li key={itemIdx} className="flex items-start text-zinc-600 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 transition-colors duration-300 text-sm md:text-base">
+                        <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-600 group-hover:bg-amber-500 mt-2 mr-4 flex-shrink-0 transition-colors duration-300"></span>
                         <span className="leading-relaxed">{item}</span>
                       </li>
                     ))}
@@ -349,7 +350,7 @@ export default function About() {
         <div className="max-w-7xl mx-auto">
           <motion.div 
             initial="initial"
-            whileInView="whileInView"
+            whileInView="whileInView" viewport={{ once: true, amount: 0.05 }}
             variants={FADE_UP}
             className="mb-16 md:text-center"
           >
@@ -359,7 +360,7 @@ export default function About() {
           
           <motion.div 
             initial="initial"
-            whileInView="whileInView"
+            whileInView="whileInView" viewport={{ once: true, amount: 0.05 }}
             variants={STAGGER}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-x-12 md:gap-y-16 relative"
           >
@@ -397,7 +398,7 @@ export default function About() {
             </p>
             <Link 
               to="/contact"
-              className="inline-flex items-center space-x-3 bg-zinc-900 text-white px-8 py-4 rounded-full text-sm font-medium hover:bg-zinc-800 hover:scale-105 transition-all duration-300 shadow-lg"
+              className="inline-flex items-center space-x-3 bg-zinc-950 dark:bg-amber-500 text-white dark:text-zinc-950 px-8 py-4 rounded-full text-sm font-semibold hover:bg-amber-500 hover:text-zinc-950 dark:hover:bg-amber-400 hover:-translate-y-0.5 transition-all duration-300 shadow-lg"
             >
               <span>Kết nối ngay</span>
               <ArrowRight size={18} />
@@ -411,7 +412,7 @@ export default function About() {
           <div className="max-w-7xl mx-auto">
             <motion.div 
               initial="initial"
-              whileInView="whileInView"
+              whileInView="whileInView" viewport={{ once: true, amount: 0.05 }}
               variants={FADE_UP}
               className="mb-16 md:text-center"
             >

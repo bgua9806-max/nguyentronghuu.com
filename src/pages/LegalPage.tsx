@@ -161,8 +161,8 @@ export default function LegalPage({ variant }: LegalPageProps) {
       />
 
       <div className="mx-auto max-w-4xl">
-        <Link to="/" className="group mb-12 inline-flex items-center gap-3 text-sm font-semibold text-zinc-500 transition-colors hover:text-zinc-900">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white transition-colors group-hover:border-zinc-300">
+        <Link to="/" className="group mb-12 inline-flex items-center gap-3 text-sm font-semibold text-zinc-500 transition-colors hover:text-zinc-900 dark:hover:text-white">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-800 bg-white transition-colors group-hover:border-zinc-300 dark:group-hover:border-amber-500/60">
             <ArrowLeft size={16} />
           </span>
           Trở lại trang chủ
@@ -189,7 +189,7 @@ export default function LegalPage({ variant }: LegalPageProps) {
           ))}
         </div>
 
-        <section className="mt-16 rounded-2xl bg-zinc-950 p-6 text-white md:p-9">
+        <section className="mt-16 rounded-2xl border border-zinc-800 bg-zinc-950 dark:bg-zinc-900/90 p-6 text-white md:p-9">
           <h2 className="font-serif text-2xl md:text-3xl">Cần trao đổi thêm?</h2>
           <p className="mt-3 text-sm leading-relaxed text-zinc-400">Gửi câu hỏi về chính sách hoặc cách thông tin của bạn được xử lý.</p>
           <a href="mailto:nguyentronghuu1905@gmail.com" className="mt-6 inline-flex rounded-full bg-amber-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-white">

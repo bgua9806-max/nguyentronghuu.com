@@ -603,7 +603,7 @@ export default function BlogPost() {
                       <button
                         type="button"
                         onClick={() => setReplyingTo(null)}
-                        className="min-h-9 px-2 text-zinc-500 hover:text-zinc-900 text-xs uppercase tracking-widest font-bold"
+                        className="min-h-9 px-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white text-xs uppercase tracking-widest font-bold"
                       >
                         Hủy
                       </button>
@@ -660,7 +660,7 @@ export default function BlogPost() {
                           <div
                             className={`w-10 h-10 rounded-full flex items-center justify-center font-serif font-semibold flex-shrink-0 ${
                               comment.is_admin
-                                ? 'bg-zinc-950 text-amber-400'
+                                ? 'bg-zinc-950 dark:bg-amber-500/20 dark:border dark:border-amber-500/40 text-amber-400'
                                 : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
                             }`}
                           >
@@ -702,7 +702,7 @@ export default function BlogPost() {
                                   <div
                                     className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-serif font-semibold flex-shrink-0 ${
                                       reply.is_admin
-                                        ? 'bg-zinc-950 text-amber-400'
+                                        ? 'bg-zinc-950 dark:bg-amber-500/20 dark:border dark:border-amber-500/40 text-amber-400'
                                         : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
                                     }`}
                                   >

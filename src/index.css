@@ -92,16 +92,22 @@
 @layer base {
   html {
     --editorial-accent: #b45309;
+    --editorial-positive: #15803d;
+    --editorial-muted: #52525b;
     color-scheme: light;
     accent-color: #f59e0b;
+    scrollbar-color: #a1a1aa #f4f4f5;
     scroll-behavior: smooth;
-    scroll-padding-top: 6.5rem;
-    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-top: 5.75rem;
+    scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
 
   html.dark {
     --editorial-accent: #fbbf24;
+    --editorial-positive: #34d399;
+    --editorial-muted: #a1a1aa;
     color-scheme: dark;
+    scrollbar-color: #52525b #18181b;
   }
 
   h1, h2, h3, h4 {
@@ -180,6 +186,10 @@
     color: var(--color-zinc-400) !important;
   }
 
+  .dark .border-zinc-300 {
+    border-color: var(--color-zinc-700) !important;
+  }
+
   .dark .border-zinc-200 {
     border-color: var(--color-zinc-800) !important;
   }
@@ -200,11 +210,10 @@
     background-color: var(--color-zinc-800) !important;
   }
   
-  .dark nav .bg-white\/90 {
-    background-color: rgba(24, 24, 27, 0.9) !important;
-    border-color: rgba(63, 63, 70, 0.4) !important;
+  .dark nav.bg-\[\#FAFAFA\]\/95 {
+    background-color: rgba(9, 9, 11, 0.95) !important;
   }
-  
+
   .dark footer.bg-white {
     background-color: var(--color-zinc-950) !important;
     border-color: var(--color-zinc-900) !important;
@@ -246,10 +255,9 @@
   color: var(--color-amber-400);
 }
 
-/* Defer layout & paint for strictly below-the-fold sections */
+/* Standard section hook (avoid content-visibility: auto on image grids to prevent blank flashes & lazy-img stalls on fast scroll) */
 .cv-section {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 720px;
+  position: relative;
 }
 
 /* Prevent horizontal overflow without creating scroll containers that break position: sticky */
@@ -334,12 +342,12 @@ body {
 }
 
 .prose figure img {
-  border-radius: var(--radius-card);
-  border: 1px solid var(--color-zinc-200);
+  border-radius: var(--radius-card) !important;
+  border: 1px solid var(--color-zinc-200) !important;
 }
 
 .dark .prose figure img {
-  border-color: var(--color-zinc-800);
+  border-color: var(--color-zinc-800) !important;
 }
 
 .prose figcaption {
@@ -379,16 +387,16 @@ body {
 }
 
 .editorial-cta-banner a {
-  display: inline-flex;
+  display: inline-flex !important;
   align-items: center;
   justify-content: center;
   min-block-size: 44px;
-  padding: 0.7rem 1.6rem;
-  border-radius: 9999px;
+  padding: 0.7rem 1.6rem !important;
+  border-radius: 9999px !important;
   background-color: #f59e0b !important;
   color: #18181b !important;
   font-weight: 700 !important;
-  font-size: 0.9rem;
+  font-size: 0.9rem !important;
   text-decoration: none !important;
   transition: background-color 0.2s ease, transform 0.2s ease;
 }

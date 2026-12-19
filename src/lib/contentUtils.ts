@@ -78,15 +78,16 @@ export function cleanEditorialHtml(value = ''): string {
     '<div class="editorial-cta-banner editorial-cta-banner--dark">'
   );
 
-  // Harmonize off-brand violet/indigo accents and light-only inline table/figure colors
+  // Harmonize off-brand violet/indigo/rainbow accents and light-only inline table/figure colors
   html = html
     .replace(/#1e1b4b/gi, '#18181b')
     .replace(/#312e81/gi, '#27272a')
     .replace(/#8b5cf6/gi, '#f59e0b')
     .replace(/#c4b5fd/gi, '#f59e0b')
     .replace(/#e0e7ff/gi, '#d4d4d8')
-    .replace(/color:\s*#(?:4338ca|6b58d7);?/gi, 'color: var(--editorial-accent);')
-    .replace(/color:\s*#b45309;?/gi, 'color: var(--editorial-accent);')
+    .replace(/color:\s*#(?:4338ca|6b58d7|2563eb|d97706|b45309);?/gi, 'color: var(--editorial-accent);')
+    .replace(/color:\s*#16a34a;?/gi, 'color: var(--editorial-positive);')
+    .replace(/color:\s*#(?:dc2626|ca8a04|71717a);?/gi, 'color: var(--editorial-muted);')
     .replace(/color:\s*#0f172a;?/gi, '')
     .replace(/color:\s*#1e40af;?/gi, '')
     .replace(/color:\s*#334155;?/gi, '')

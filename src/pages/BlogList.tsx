@@ -150,7 +150,7 @@ export default function BlogList() {
       <div className="max-w-6xl mx-auto">
         <motion.div
           initial="initial"
-          whileInView="whileInView"
+          animate="whileInView"
           variants={FADE_UP}
           className="mb-10 md:mb-14 max-w-3xl"
         >

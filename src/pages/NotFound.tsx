@@ -19,7 +19,7 @@ export default function NotFound() {
         </p>
         <Link
           to="/"
-          className="inline-flex items-center gap-2 border-b-2 border-zinc-900 pb-1 text-sm font-medium text-zinc-900 hover:text-zinc-600 hover:border-zinc-600 transition-colors"
+          className="inline-flex items-center gap-2 border-b-2 border-zinc-900 dark:border-amber-400 pb-1 text-sm font-medium text-zinc-900 hover:text-amber-700 dark:hover:text-amber-400 hover:border-amber-600 transition-colors"
         >
           <ArrowLeft size={16} />
           <span>Về trang chủ</span>

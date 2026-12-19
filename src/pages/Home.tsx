@@ -158,8 +158,8 @@ export default function Home() {
         keywords="Nguyễn Trọng Hữu, tư vấn công nghệ, AI Automation, Web Developer, Mobile App, chuyển đổi số"
       />
 
-      <section className="relative overflow-hidden border-b border-zinc-200/60 px-6 pb-20 pt-28 md:px-12 md:pb-28 md:pt-44">
-        <div className="pointer-events-none absolute -right-32 top-12 h-80 w-80 rounded-full bg-amber-100/60 blur-3xl" aria-hidden="true" />
+      <section className="relative overflow-hidden border-b border-zinc-200/60 px-6 pb-20 pt-28 md:px-12 md:pb-28 md:pt-40">
+        <div className="pointer-events-none absolute -right-32 top-12 h-80 w-80 rounded-full bg-amber-100/60 dark:bg-amber-500/10 blur-3xl" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-6xl items-center md:items-start gap-14 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-8 lg:col-span-8">
             <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-zinc-200 bg-white/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-600 shadow-sm backdrop-blur-sm">
@@ -167,7 +167,7 @@ export default function Home() {
               Tư vấn · Thiết kế · Triển khai
             </div>
             <h1 className="mb-6 max-w-4xl font-serif text-4xl leading-[1.18] tracking-tight text-zinc-900 text-balance sm:text-5xl sm:leading-[1.14] md:mb-8 md:text-6xl md:leading-[1.1] lg:text-7xl">
-              Biến ý tưởng thành <span className="italic text-zinc-500">Web, App & AI</span> vận hành hiệu quả.
+              Biến ý tưởng thành <span className="italic text-zinc-500 dark:text-amber-400/90">Web, App & AI</span> vận hành hiệu quả.
             </h1>
             <p className="mb-9 max-w-2xl text-base leading-relaxed text-zinc-600 md:text-lg">
               Mình là Nguyễn Trọng Hữu — tư vấn và xây dựng sản phẩm số giúp doanh nghiệp giảm thao tác thủ công, kết nối dữ liệu và nâng cao trải nghiệm khách hàng.
@@ -175,14 +175,14 @@ export default function Home() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 to="/contact"
-                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-zinc-950 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-amber-500 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-zinc-950 dark:bg-amber-500 px-6 py-3 text-sm font-semibold text-white dark:text-zinc-950 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-amber-500 hover:text-zinc-950 dark:hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
               >
                 <span>Nhận tư vấn</span>
                 <ArrowUpRight size={17} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
               <Link
                 to="/projects"
-                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-zinc-300 bg-white/70 px-6 py-3 text-sm font-semibold text-zinc-900 transition-all hover:-translate-y-0.5 hover:border-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white/70 px-6 py-3 text-sm font-semibold text-zinc-900 transition-all hover:-translate-y-0.5 hover:border-zinc-950 dark:hover:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
               >
                 <span>Xem dự án</span>
                 <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
@@ -206,8 +206,8 @@ export default function Home() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[300px] md:col-span-4 md:mt-4 md:max-w-[340px]">
-            <div className="absolute -inset-3 rounded-tr-[5rem] rounded-bl-[5rem] border border-amber-300/60" aria-hidden="true" />
-            <div className="relative aspect-[3/4] overflow-hidden rounded-bl-[4.5rem] rounded-tr-[4.5rem] bg-zinc-100 shadow-xl shadow-zinc-900/10">
+            <div className="absolute -inset-3 rounded-tr-[5rem] rounded-bl-[5rem] border border-amber-300/60 dark:border-amber-500/35" aria-hidden="true" />
+            <div className="relative aspect-[3/4] overflow-hidden rounded-bl-[4.5rem] rounded-tr-[4.5rem] border border-zinc-200/70 dark:border-zinc-800 bg-zinc-100 shadow-xl shadow-zinc-900/10">
               <img
                 src="/avatar.webp"
                 srcSet="/avatar-400w.webp 400w, /avatar.webp 680w"
@@ -287,7 +287,7 @@ export default function Home() {
               <div>
                 <Link
                   to="/about"
-                  className="inline-flex items-center space-x-2 border-b-2 border-zinc-900 pb-1 text-sm font-medium text-zinc-900 hover:text-zinc-600 hover:border-zinc-600 transition-colors"
+                  className="inline-flex items-center space-x-2 border-b-2 border-zinc-900 dark:border-amber-400 pb-1 text-sm font-medium text-zinc-900 hover:text-amber-700 dark:hover:text-amber-400 hover:border-amber-600 transition-colors"
                 >
                   <span>Biết thêm về mình</span>
                   <ArrowRight size={16} />
@@ -323,17 +323,14 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {featuredProjects.map((project) => {
               const primaryCategory = project.category?.split('/')[0]?.trim() || project.category;
-              const secondaryCategory = project.category?.includes('/')
-                ? project.category.split('/').slice(1).map((s: string) => s.trim()).join(' · ')
-                : '';
 
               return (
                 <div key={project.slug || project.id} className="h-full">
                   <Link
                     to={`/projects/${project.slug}`}
-                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white transition-all duration-500 hover:-translate-y-1 hover:border-amber-400 dark:hover:border-amber-500/60 hover:shadow-xl hover:shadow-zinc-900/5"
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 transition-all duration-500 hover:-translate-y-1 hover:border-amber-400 dark:hover:border-amber-500/60 hover:shadow-xl hover:shadow-zinc-900/5"
                   >
-                    <div className="relative aspect-video overflow-hidden bg-zinc-100">
+                    <div className="relative aspect-video overflow-hidden border-b border-zinc-200/70 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-950">
                       <img
                         src={optimizeImageUrl(project.cover_image || '', 600)}
                         alt={project.title}
@@ -343,22 +340,16 @@ export default function Home() {
                         decoding="async"
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
-                      {primaryCategory && (
-                        <div className="absolute top-3.5 left-3.5 max-w-[calc(100%-1.75rem)] truncate rounded-full border border-zinc-200/70 dark:border-zinc-700/80 bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-zinc-900 shadow-sm backdrop-blur-sm">
-                          {primaryCategory}
-                        </div>
-                      )}
                     </div>
 
                     <div className="flex flex-1 flex-col p-6">
-                      <div className="mb-3 flex items-center gap-2.5 text-xs font-medium text-zinc-600">
-                        {project.year && <span>{project.year}</span>}
-                        {project.year && secondaryCategory && (
-                          <>
-                            <span className="h-1 w-1 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
-                            <span className="truncate">{secondaryCategory}</span>
-                          </>
+                      <div className="mb-3 flex items-center justify-between gap-2 text-xs font-medium text-zinc-500">
+                        {primaryCategory && (
+                          <span className="truncate text-[11px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400">
+                            {primaryCategory}
+                          </span>
                         )}
+                        {project.year && <span className="shrink-0 tabular-nums">{project.year}</span>}
                       </div>
 
                       <h3 className="font-serif text-xl leading-snug text-zinc-950 dark:text-zinc-100 transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400 line-clamp-2">
@@ -366,12 +357,12 @@ export default function Home() {
                       </h3>
 
                       {project.seo_description && (
-                        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-zinc-600">
+                        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
                           {project.seo_description}
                         </p>
                       )}
 
-                      <div className="mt-auto pt-5 flex items-center justify-between border-t border-zinc-100 text-sm font-medium text-zinc-950 dark:text-zinc-100 transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400">
+                      <div className="mt-auto pt-5 flex items-center justify-between border-t border-zinc-100 dark:border-zinc-800 text-sm font-medium text-zinc-950 dark:text-zinc-100 transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400">
                         <span>Xem case study</span>
                         <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </div>
@@ -408,9 +399,12 @@ export default function Home() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {latestPosts.map((post) => (
-              <div key={post.id || post.slug}>
-                <Link to={`/blog/${post.slug}`} className="group block">
-                  <div className="w-full aspect-video bg-zinc-100 overflow-hidden mb-6 rounded-2xl relative">
+              <div key={post.id || post.slug} className="h-full">
+                <Link
+                  to={`/blog/${post.slug}`}
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/60 transition-all duration-500 hover:-translate-y-1 hover:border-amber-400 dark:hover:border-amber-500/60 hover:bg-white hover:shadow-xl hover:shadow-zinc-900/5"
+                >
+                  <div className="relative aspect-video w-full overflow-hidden border-b border-zinc-200/70 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-950">
                     <img
                       src={optimizeImageUrl(post.cover_image || '', 400)}
                       alt={post.title}
@@ -418,25 +412,27 @@ export default function Home() {
                       height="225"
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
                     {post.category && (
-                      <div className="absolute top-3.5 left-3.5 max-w-[calc(100%-1.75rem)] truncate rounded-full border border-zinc-200/70 dark:border-zinc-700/80 bg-white/95 px-3 py-1 text-[10px] font-bold text-zinc-900 uppercase tracking-widest shadow-sm backdrop-blur-sm">
+                      <p className="mb-2 truncate text-[11px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400">
                         {post.category}
-                      </div>
+                      </p>
                     )}
-                  </div>
-                  <div className="flex items-center space-x-3 mb-3 text-xs font-medium text-zinc-600">
-                    <span>{new Date(post.created_at).toLocaleDateString('vi-VN')}</span>
-                    <span className="w-1 h-1 rounded-full bg-amber-500" aria-hidden="true"></span>
-                    <span>{getReadingMinutes(post)} phút đọc</span>
-                  </div>
-                  <h3 className="text-xl md:text-2xl font-serif text-zinc-950 dark:text-zinc-100 mb-3 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors line-clamp-2">
-                    {post.title}
-                  </h3>
-                  <div className="inline-flex items-center space-x-2 text-sm font-medium text-zinc-950 dark:text-zinc-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">
-                    <span>Đọc tiếp</span>
-                    <ArrowUpRight size={16} className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                    <div className="mb-3 flex items-center space-x-2.5 text-xs font-medium text-zinc-500 tabular-nums">
+                      <span>{new Date(post.created_at).toLocaleDateString('vi-VN')}</span>
+                      <span className="h-1 w-1 rounded-full bg-amber-500" aria-hidden="true" />
+                      <span>{getReadingMinutes(post)} phút đọc</span>
+                    </div>
+                    <h3 className="mb-4 font-serif text-xl leading-snug text-zinc-950 dark:text-zinc-100 transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400 line-clamp-2">
+                      {post.title}
+                    </h3>
+                    <div className="mt-auto pt-4 flex items-center justify-between border-t border-zinc-200/70 dark:border-zinc-800 text-sm font-medium text-zinc-950 dark:text-zinc-100 transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400">
+                      <span>Đọc bài phân tích</span>
+                      <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </div>
                   </div>
                 </Link>
               </div>

@@ -126,7 +126,7 @@ export default function Projects() {
 
       <motion.div
         initial="initial"
-        whileInView="whileInView"
+        animate="whileInView"
         variants={FADE_UP}
         className="mb-10 md:mb-14 max-w-4xl"
       >
@@ -211,7 +211,7 @@ export default function Projects() {
                     className="group grid grid-cols-1 lg:grid-cols-12 lg:items-center overflow-hidden rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 transition-all duration-500 hover:-translate-y-1 hover:border-amber-400 dark:hover:border-amber-500/60 hover:shadow-xl hover:shadow-zinc-950/5"
                   >
                     <div className="lg:col-span-7 p-0 lg:p-4">
-                      <div className="relative aspect-video w-full overflow-hidden lg:rounded-xl bg-zinc-100 dark:bg-zinc-950">
+                      <div className="relative aspect-video w-full overflow-hidden border-b border-zinc-200/70 dark:border-zinc-800 lg:border lg:rounded-xl bg-zinc-100 dark:bg-zinc-950">
                         <img
                           src={optimizeImageUrl(project.cover_image || '/images/worktree-cover.webp', 1000)}
                           alt={project.title}
@@ -220,28 +220,17 @@ export default function Projects() {
                           decoding="async"
                           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
                         />
-                        <div
-                          className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-zinc-950/80 via-zinc-950/25 to-transparent"
-                          aria-hidden="true"
-                        />
-                        <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3">
-                          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-zinc-950/85 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-amber-400 backdrop-blur-md">
-                            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
-                            <span>Dự án tiêu điểm · {primaryCategory}</span>
-                          </span>
-                          {project.year && (
-                            <span className="shrink-0 rounded-full bg-zinc-950/75 px-2.5 py-1 text-xs font-semibold tabular-nums text-white backdrop-blur-sm">
-                              {project.year}
-                            </span>
-                          )}
-                        </div>
                       </div>
                     </div>
 
                     <div className="lg:col-span-5 flex flex-col justify-between p-5 sm:p-7 lg:p-9">
                       <div>
                         <div className="flex flex-wrap items-center gap-2 mb-4">
-                          {categoryTags.slice(0, 3).map((tag) => (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400">
+                            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+                            <span>Dự án tiêu điểm</span>
+                          </span>
+                          {categoryTags.slice(0, 2).map((tag) => (
                             <span
                               key={tag}
                               className="rounded-full bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
@@ -249,6 +238,11 @@ export default function Projects() {
                               {tag}
                             </span>
                           ))}
+                          {project.year && (
+                            <span className="text-xs font-semibold tabular-nums text-zinc-500">
+                              · {project.year}
+                            </span>
+                          )}
                         </div>
 
                         <h2 className="font-serif text-2xl sm:text-3xl leading-snug text-zinc-950 dark:text-zinc-100 transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400">
@@ -308,7 +302,7 @@ export default function Projects() {
                   to={`/projects/${project.slug}`}
                   className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 transition-all duration-500 hover:-translate-y-1 hover:border-amber-400 dark:hover:border-amber-500/60 hover:shadow-xl hover:shadow-zinc-950/5"
                 >
-                  <div className="relative aspect-video overflow-hidden bg-zinc-100 dark:bg-zinc-950">
+                  <div className="relative aspect-video overflow-hidden border-b border-zinc-200/70 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-950">
                     <img
                       src={optimizeImageUrl(project.cover_image || '/images/worktree-cover.webp', 640)}
                       alt={project.title}
@@ -318,23 +312,15 @@ export default function Projects() {
                       decoding="async"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                    <div
-                      className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-zinc-950/80 via-zinc-950/20 to-transparent"
-                      aria-hidden="true"
-                    />
-                    <div className="absolute inset-x-4 bottom-3.5 flex items-center justify-between gap-3">
-                      <span className="rounded-full border border-white/15 bg-zinc-950/80 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-zinc-100 backdrop-blur-md">
-                        {primaryCategory}
-                      </span>
-                      {project.year && (
-                        <span className="shrink-0 rounded-full bg-zinc-950/70 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-white backdrop-blur-sm">
-                          {project.year}
-                        </span>
-                      )}
-                    </div>
                   </div>
 
                   <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <div className="mb-2.5 flex items-center justify-between gap-2 text-xs font-medium text-zinc-500">
+                      <span className="truncate text-[11px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400">
+                        {primaryCategory}
+                      </span>
+                      {project.year && <span className="shrink-0 tabular-nums">{project.year}</span>}
+                    </div>
                     <div className="flex items-start justify-between gap-4">
                       <h2 className="font-serif text-xl leading-snug text-zinc-950 dark:text-zinc-100 transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400 md:text-2xl">
                         {project.title}
