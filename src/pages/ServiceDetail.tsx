@@ -868,9 +868,9 @@ export default function ServiceDetail() {
           </div>
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 md:gap-12 lg:gap-16 w-full min-w-0 max-w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 md:gap-12 lg:gap-16 w-full min-w-0 max-w-full items-start">
             <div className="min-w-0 max-w-full lg:col-span-8 space-y-10 md:space-y-16">
-                <motion.div id="chi-tiet" variants={STAGGER_ITEM} className="w-full min-w-0 max-w-full overflow-hidden prose md:prose-lg prose-zinc max-w-none scroll-mt-32 text-base md:text-lg text-zinc-700 leading-relaxed prose-headings:scroll-mt-32 prose-headings:font-serif prose-headings:font-normal prose-a:text-amber-600">
+                <motion.div id="chi-tiet" variants={STAGGER_ITEM} className="w-full min-w-0 max-w-full prose md:prose-lg prose-zinc dark:prose-invert max-w-none scroll-mt-28 text-base md:text-[1.0625rem] text-zinc-700 dark:text-zinc-300 leading-[1.78] prose-headings:scroll-mt-28 prose-a:text-amber-700 dark:prose-a:text-amber-400">
                   {service.content ? (
                     <div dangerouslySetInnerHTML={{ __html: cleanEditorialHtml(service.content) }} />
                   ) : (
@@ -879,7 +879,7 @@ export default function ServiceDetail() {
                 </motion.div>
             </div>
             
-            <div className="lg:col-span-4 space-y-8 lg:sticky lg:top-32 h-fit">
+            <div className="lg:col-span-4 space-y-8 lg:sticky lg:top-28 h-fit">
                 <nav className="hidden rounded-xl border border-zinc-200 bg-white p-6 lg:block" aria-label="Mục lục trang dịch vụ">
                   <p className="mb-4 text-xs font-bold uppercase tracking-widest text-zinc-500">Trong trang này</p>
                   <div className="space-y-1 text-sm font-medium text-zinc-700">

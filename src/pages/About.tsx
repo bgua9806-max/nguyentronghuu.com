@@ -419,28 +419,29 @@ export default function About() {
               <h3 className="text-2xl md:text-4xl font-serif text-zinc-900">Góc nhìn chuyên môn</h3>
             </motion.div>
             
-            <div className="flex overflow-x-auto md:grid md:grid-cols-3 gap-6 md:gap-8 pb-8 md:pb-0 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] -mx-6 px-6 md:mx-0 md:px-0">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
               {recentBlogs.map((post) => (
                 <Link 
                   key={post.id} 
                   to={`/blog/${post.slug}`}
-                  className="group flex flex-col space-y-4 w-[300px] sm:w-[320px] md:w-auto flex-shrink-0 snap-center"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 transition-all duration-300 hover:-translate-y-1 hover:border-amber-400 dark:hover:border-amber-500/60"
                 >
-                  <div className="w-full aspect-video overflow-hidden rounded-2xl bg-zinc-100">
+                  <div className="w-full aspect-video overflow-hidden bg-zinc-100 dark:bg-zinc-950">
                     <img 
-                      src={optimizeImageUrl(post.cover_image || '/images/agenthub-cover.webp', 600)} 
+                      src={optimizeImageUrl(post.cover_image || '/images/agenthub-cover.webp', 640)} 
                       alt={post.title} 
-                      width="600" height="338"
+                      width="640" height="360"
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">{post.category}</span>
-                    <h4 className="text-lg font-serif text-zinc-900 mt-1 mb-2 group-hover:text-amber-600 transition-colors line-clamp-2">
+                  <div className="flex flex-1 flex-col p-5">
+                    <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-widest">{post.category}</span>
+                    <h4 className="text-lg font-serif text-zinc-950 dark:text-zinc-100 mt-1.5 mb-2 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors line-clamp-2">
                       {post.title}
                     </h4>
-                    <p className="text-sm text-zinc-500 line-clamp-2">
+                    <p className="text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
                       {post.excerpt || post.seo_description}
                     </p>
                   </div>

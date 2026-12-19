@@ -1,5 +1,21 @@
 const DECORATIVE_EMOJI_REGEX = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu;
 
+export function decodeHtmlEntities(value = ''): string {
+  if (!value) return '';
+  return String(value)
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;/gi, "'")
+    .replace(/&apos;/gi, "'")
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&ndash;/gi, '–')
+    .replace(/&mdash;/gi, '—')
+    .replace(/&rarr;/gi, '→')
+    .replace(/&larr;/gi, '←');
+}
+
 export function stripDecorativeEmojis(value = ''): string {
   if (!value) return '';
   return String(value)
@@ -52,18 +68,38 @@ export function cleanEditorialHtml(value = ''): string {
     '<div class="editorial-callout-card">'
   );
 
-  // Harmonize off-brand violet/indigo CTA banners to luxury zinc + amber
+  // Convert legacy light-gradient CTA banners (e.g. Worktree X / MausBot) into dark/light-aware editorial CTA banner
+  html = html.replace(
+    /<div\s+style="[^"]*background:\s*linear-gradient\([^"]*(?:#f8fafc|#eef2ff)[^"]*\)[^"]*">/gi,
+    '<div class="editorial-cta-banner">'
+  );
+  html = html.replace(
+    /<div\s+style="[^"]*background:\s*linear-gradient\([^"]*#18181b[^"]*\)[^"]*">/gi,
+    '<div class="editorial-cta-banner editorial-cta-banner--dark">'
+  );
+
+  // Harmonize off-brand violet/indigo accents and light-only inline table/figure colors
   html = html
     .replace(/#1e1b4b/gi, '#18181b')
     .replace(/#312e81/gi, '#27272a')
     .replace(/#8b5cf6/gi, '#f59e0b')
     .replace(/#c4b5fd/gi, '#f59e0b')
     .replace(/#e0e7ff/gi, '#d4d4d8')
+    .replace(/color:\s*#(?:4338ca|6b58d7);?/gi, 'color: var(--editorial-accent);')
+    .replace(/color:\s*#b45309;?/gi, 'color: var(--editorial-accent);')
+    .replace(/color:\s*#0f172a;?/gi, '')
     .replace(/color:\s*#1e40af;?/gi, '')
     .replace(/color:\s*#334155;?/gi, '')
-    .replace(/color:\s*#475569;?/gi, '');
+    .replace(/color:\s*#475569;?/gi, '')
+    .replace(/border-bottom:\s*[12]px\s+solid\s+#(?:f4f4f5|f1f5f9|e4e4e7|e2e8f0);?/gi, '')
+    .replace(/border-top:\s*1px\s+solid\s+#e4e4e7;?/gi, '')
+    .replace(/border:\s*1px\s+solid\s+#(?:e4e4e7|e2e8f0);?/gi, '');
 
-  // Ensure contrast when CTA button background was swapped from #8b5cf6 to #f59e0b
+  // Harmonize dark CTA buttons inside editorial-cta-banner
+  html = html.replace(
+    /background:\s*#0f172a;\s*color:\s*#ffffff;/gi,
+    'background: #f59e0b; color: #18181b;'
+  );
   html = html.replace(
     /background:\s*#f59e0b;\s*color:\s*#ffffff;/gi,
     'background: #f59e0b; color: #18181b;'

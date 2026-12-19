@@ -140,13 +140,21 @@
 
 @layer base {
   html {
+    --editorial-accent: #b45309;
     color-scheme: light;
+    accent-color: #f59e0b;
     scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 6.5rem;
+    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   html.dark {
+    --editorial-accent: #fbbf24;
     color-scheme: dark;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
   }
 
   :focus-visible {
@@ -249,23 +257,41 @@
     background-color: var(--color-zinc-950) !important;
     border-color: var(--color-zinc-900) !important;
   }
+}
 
-  .dark .prose {
-    --tw-prose-body: var(--color-zinc-300);
-    --tw-prose-headings: var(--color-zinc-100);
-    --tw-prose-lead: var(--color-zinc-400);
-    --tw-prose-links: var(--color-amber-400);
-    --tw-prose-bold: var(--color-zinc-100);
-    --tw-prose-counters: var(--color-zinc-400);
-    --tw-prose-bullets: var(--color-zinc-500);
-    --tw-prose-hr: var(--color-zinc-800);
-    --tw-prose-quotes: var(--color-zinc-200);
-    --tw-prose-quote-borders: var(--color-zinc-700);
-    --tw-prose-captions: var(--color-zinc-400);
-    --tw-prose-code: var(--color-zinc-100);
-    --tw-prose-th-borders: var(--color-zinc-700);
-    --tw-prose-td-borders: var(--color-zinc-800);
-  }
+/* High-specificity Dark Mode Typography overrides (placed outside @layer base so they beat @tailwindcss/typography utilities) */
+.dark .prose {
+  --tw-prose-body: var(--color-zinc-300);
+  --tw-prose-headings: var(--color-zinc-50);
+  --tw-prose-lead: var(--color-zinc-300);
+  --tw-prose-links: var(--color-amber-400);
+  --tw-prose-bold: var(--color-zinc-100);
+  --tw-prose-counters: var(--color-zinc-400);
+  --tw-prose-bullets: var(--color-amber-500);
+  --tw-prose-hr: var(--color-zinc-800);
+  --tw-prose-quotes: var(--color-zinc-200);
+  --tw-prose-quote-borders: var(--color-amber-500);
+  --tw-prose-captions: var(--color-zinc-400);
+  --tw-prose-code: var(--color-amber-300);
+  --tw-prose-th-borders: var(--color-zinc-700);
+  --tw-prose-td-borders: var(--color-zinc-800);
+  color: var(--color-zinc-300) !important;
+}
+
+.dark .prose :where(h1, h2, h3, h4, h5, h6) {
+  color: var(--color-zinc-50) !important;
+}
+
+.dark .prose :where(strong, b) {
+  color: var(--color-zinc-100) !important;
+}
+
+.dark .prose :where(p, li, dd, td) {
+  color: var(--color-zinc-300);
+}
+
+.dark .prose :where(a):not(.editorial-cta-banner a) {
+  color: var(--color-amber-400);
 }
 
 /* Defer layout & paint for strictly below-the-fold sections */
@@ -274,22 +300,138 @@
   contain-intrinsic-size: auto 720px;
 }
 
-/* Responsive tables & prevent horizontal overflow */
-html, body {
-  overflow-x: hidden;
-  max-width: 100vw;
+/* Prevent horizontal overflow without creating scroll containers that break position: sticky */
+body {
+  overflow-wrap: break-word;
 }
 
-#root {
-  overflow-x: hidden;
-  max-width: 100vw;
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .prose {
   min-width: 0 !important;
   max-width: 100% !important;
+  font-family: var(--font-sans);
   overflow-wrap: break-word;
-  word-break: break-word;
+}
+
+.prose :where(h1, h2, h3, h4) {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+.prose :where(h2) {
+  margin-top: 2.5em;
+  margin-bottom: 0.85em;
+}
+
+.prose :where(h3) {
+  margin-top: 1.9em;
+  margin-bottom: 0.65em;
+}
+
+.prose :where(p, li, blockquote) {
+  text-wrap: pretty;
+}
+
+.prose :where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+.prose :where(code):not(:where(pre *)) {
+  font-weight: 500;
+  font-size: 0.86em;
+  padding: 0.15rem 0.42rem;
+  border-radius: 0.375rem;
+  background-color: var(--color-zinc-100);
+  border: 1px solid rgba(228, 228, 231, 0.8);
+  color: var(--color-zinc-800);
+}
+
+.prose :where(code):not(:where(pre *))::before,
+.prose :where(code):not(:where(pre *))::after {
+  content: none !important;
+}
+
+.dark .prose :where(code):not(:where(pre *)) {
+  background-color: rgba(39, 39, 42, 0.85);
+  border-color: rgba(63, 63, 70, 0.7);
+  color: var(--color-amber-300);
+}
+
+.prose figure {
+  margin: 2.25rem 0;
+}
+
+.prose figure img {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-zinc-200);
+}
+
+.dark .prose figure img {
+  border-color: var(--color-zinc-800);
+}
+
+.prose figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--color-zinc-500);
+  text-align: center;
+}
+
+.dark .prose figcaption {
+  color: var(--color-zinc-400);
+}
+
+.editorial-cta-banner {
+  margin: 2.5rem 0;
+  padding: 1.75rem 1.5rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-zinc-800);
+  background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+  color: #fafafa;
+  text-align: center;
+}
+
+.editorial-cta-banner h3,
+.editorial-cta-banner h4 {
+  margin-top: 0 !important;
+  color: #fafafa !important;
+}
+
+.editorial-cta-banner p {
+  color: #d4d4d8 !important;
+  max-width: 58ch;
+  margin-inline: auto;
+}
+
+.editorial-cta-banner a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  padding: 0.7rem 1.6rem;
+  border-radius: 9999px;
+  background-color: #f59e0b !important;
+  color: #18181b !important;
+  font-weight: 700 !important;
+  font-size: 0.9rem;
+  text-decoration: none !important;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.editorial-cta-banner a:hover {
+  background-color: #fbbf24 !important;
 }
 
 /* Fallback for any unwrapped prose table */
@@ -484,8 +626,28 @@ html, body {
 .table-responsive-container td {
   padding: 12px 16px !important;
   font-size: 0.875rem !important;
-  line-height: 1.5 !important;
+  line-height: 1.55 !important;
   white-space: normal !important;
+  border-bottom: 1px solid var(--color-zinc-200);
+}
+
+.table-responsive-container th {
+  font-weight: 700 !important;
+  color: var(--color-zinc-900);
+  border-bottom-width: 2px;
+}
+
+.dark .table-responsive-container th {
+  color: var(--color-zinc-100);
+  border-bottom-color: var(--color-zinc-700);
+}
+
+.dark .table-responsive-container td {
+  border-bottom-color: var(--color-zinc-800);
+}
+
+.table-responsive-container tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .prose pre,

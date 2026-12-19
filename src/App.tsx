@@ -47,19 +47,21 @@ function Layout() {
 
   useEffect(() => {
     let rafPending = false;
+    const syncScroll = () => {
+      rafPending = false;
+      const y = window.scrollY;
+      setIsScrolled(y > 16);
+      setHasPassedHeroCta(y > 320);
+    };
     const handleScroll = () => {
       if (rafPending) return;
       rafPending = true;
-      requestAnimationFrame(() => {
-        rafPending = false;
-        const y = window.scrollY;
-        setIsScrolled(y > 50);
-        setHasPassedHeroCta(y > 320);
-      });
+      requestAnimationFrame(syncScroll);
     };
+    syncScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [location.pathname]);
 
   const isContactPage = location.pathname === '/contact';
   const isMetaAdsPage = location.pathname === '/meta_ads';
@@ -223,7 +225,7 @@ function Layout() {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col w-full max-w-full overflow-x-hidden ${!isContactPage && !isMetaAdsPage ? 'pb-24 md:pb-0' : ''}`}>
+    <div className={`min-h-screen flex flex-col w-full max-w-full ${!isContactPage && !isMetaAdsPage ? 'pb-24 md:pb-0' : ''}`}>
       {/* Navigation */}
       {!isMetaAdsPage && (
         <nav
@@ -234,8 +236,8 @@ function Layout() {
         <div 
           className={`relative z-50 flex justify-between items-center transition-all duration-500 h-[51px] ${
             (isScrolled && !isMobileMenuOpen)
-              ? 'bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm rounded-full px-6 md:px-8 w-full max-w-4xl'
-              : 'w-full max-w-6xl px-6 md:px-12 bg-transparent'
+              ? 'bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-zinc-200/70 dark:border-zinc-700/80 shadow-lg shadow-zinc-950/10 dark:shadow-black/40 rounded-full px-5 sm:px-6 md:px-8 w-full max-w-4xl'
+              : 'w-full max-w-6xl px-5 sm:px-6 md:px-12 bg-transparent'
           }`}
         >
           <Link to="/" className="flex items-center z-50 group h-full py-1">
@@ -245,7 +247,7 @@ function Layout() {
               width="152"
               height="38"
               decoding="async"
-              className="h-[38px] w-[152px] object-contain transition-transform duration-300 transform group-hover:scale-[1.02] origin-left" 
+              className="h-[34px] w-[136px] sm:h-[38px] sm:w-[152px] object-contain transition-transform duration-300 transform group-hover:scale-[1.02] origin-left" 
               style={{
                 filter: theme === 'dark' || isMobileMenuOpen || (isContactPage && !isScrolled) ? 'invert(1) brightness(1.5)' : 'contrast(1.05)',
                 mixBlendMode: theme === 'dark' || isMobileMenuOpen || (isContactPage && !isScrolled) ? 'screen' : 'multiply'
@@ -283,8 +285,10 @@ function Layout() {
             
             <button 
               onClick={toggleTheme}
-              className={`flex items-center justify-center p-1 ml-2 rounded-full transition-colors cursor-pointer ${
-                isContactPage && !isScrolled ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-zinc-950 dark:hover:text-white'
+              className={`flex h-9 w-9 items-center justify-center ml-1 rounded-full border transition-colors cursor-pointer ${
+                isContactPage && !isScrolled
+                  ? 'border-white/20 text-amber-300 hover:bg-white/10 hover:text-white'
+                  : 'border-zinc-200/80 dark:border-zinc-700 bg-zinc-100/70 dark:bg-zinc-800/90 text-zinc-700 dark:text-amber-400 hover:text-zinc-950 dark:hover:text-amber-300'
               }`}
               aria-label={theme === 'dark' ? 'Bật giao diện sáng' : 'Bật giao diện tối'}
               aria-pressed={theme === 'dark'}
@@ -293,11 +297,11 @@ function Layout() {
             </button>
           </div>
 
-          <div className="flex items-center space-x-3 md:hidden">
+          <div className="flex items-center gap-1 md:hidden">
             <button 
               onClick={toggleTheme}
-              className={`p-2 rounded-full transition-colors cursor-pointer ${
-                isMobileMenuOpen || (isContactPage && !isScrolled) ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-zinc-950 dark:hover:text-white'
+              className={`flex min-h-11 min-w-11 items-center justify-center rounded-full transition-colors cursor-pointer ${
+                isMobileMenuOpen || (isContactPage && !isScrolled) ? 'text-amber-300 hover:text-white' : 'text-zinc-700 dark:text-amber-400 hover:text-zinc-950 dark:hover:text-amber-300'
               }`}
               aria-label={theme === 'dark' ? 'Bật giao diện sáng' : 'Bật giao diện tối'}
               aria-pressed={theme === 'dark'}
@@ -305,9 +309,10 @@ function Layout() {
               {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
             </button>
             <button 
-              className="p-2 -mr-2"
+              className="flex min-h-11 min-w-11 items-center justify-center -mr-2 rounded-full"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Toggle mobile menu"
+              aria-label={isMobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
+              aria-expanded={isMobileMenuOpen}
             >
               {isMobileMenuOpen ? (
                  <X size={24} className="text-white" />
