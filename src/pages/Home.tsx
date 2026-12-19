@@ -6,10 +6,20 @@ import SEO from '../components/SEO';
 import homeAiWorkflowPortrait from '../assets/images/home-ai-workflow-portrait.webp';
 import { optimizeImageUrl } from '../lib/imageUtils';
 
-const getReadingMinutes = (post: { reading_minutes?: number; content?: string }) => {
+const FALLBACK_READING_MINUTES = new Map<string, number>(
+  FALLBACK_LATEST_POSTS.map((p) => [p.slug, p.reading_minutes])
+);
+
+const getReadingMinutes = (post: { slug?: string; reading_minutes?: number; content?: string }) => {
   if (post.reading_minutes) return post.reading_minutes;
-  const words = String(post.content || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / 220));
+  if (post.slug && FALLBACK_READING_MINUTES.has(post.slug)) {
+    return FALLBACK_READING_MINUTES.get(post.slug)!;
+  }
+  if (post.content) {
+    const words = String(post.content).replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(1, Math.ceil(words / 220));
+  }
+  return 6;
 };
 
 export default function Home() {
@@ -22,48 +32,72 @@ export default function Home() {
     let idleHandle: number | null = null;
     let timeoutHandle: number | null = null;
 
+    const interactionEvents = ['scroll', 'pointerdown', 'touchstart', 'keydown'] as const;
+
+    const removeInteractionListeners = () => {
+      interactionEvents.forEach((evt) => window.removeEventListener(evt, onFirstInteraction));
+    };
+
     const fetchHomepageData = async () => {
       if (hasFetched || cancelled) return;
       hasFetched = true;
-      window.removeEventListener('scroll', onEarlyScroll);
+      removeInteractionListeners();
+
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+      if (!supabaseUrl || !supabaseKey) return;
+
       try {
-        // Lazy-load Supabase off the critical LCP path
-        const { supabase } = await import('../lib/supabase');
-        if (cancelled) return;
+        const headers = {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+        };
         const [postsRes, projectsRes] = await Promise.all([
-          supabase
-            .from('posts')
-            .select('id, title, slug, category, cover_image, created_at, content')
-            .eq('status', 'published')
-            .order('created_at', { ascending: false })
-            .limit(3),
-          supabase
-            .from('projects')
-            .select('id, title, slug, category, year, cover_image, seo_description')
-            .order('created_at', { ascending: false })
-            .limit(3),
+          fetch(
+            `${supabaseUrl}/rest/v1/posts?select=id,title,slug,category,cover_image,created_at&status=eq.published&order=created_at.desc&limit=3`,
+            { headers }
+          ),
+          fetch(
+            `${supabaseUrl}/rest/v1/projects?select=id,title,slug,category,year,cover_image,seo_description&order=created_at.desc&limit=3`,
+            { headers }
+          ),
         ]);
 
         if (cancelled) return;
 
-        if (postsRes.error) {
-          console.error('Error fetching latest posts:', postsRes.error);
-        } else if (postsRes.data && postsRes.data.length > 0) {
-          setLatestPosts(postsRes.data);
+        if (postsRes.ok) {
+          const postsData = await postsRes.json();
+          if (!cancelled && Array.isArray(postsData) && postsData.length > 0) {
+            const changed =
+              postsData.length !== FALLBACK_LATEST_POSTS.length ||
+              postsData.some(
+                (p: any, i: number) =>
+                  p.slug !== FALLBACK_LATEST_POSTS[i]?.slug || p.title !== FALLBACK_LATEST_POSTS[i]?.title
+              );
+            if (changed) setLatestPosts(postsData);
+          }
         }
 
-        if (projectsRes.error) {
-          console.error('Error fetching featured projects:', projectsRes.error);
-        } else if (projectsRes.data && projectsRes.data.length > 0) {
-          const validDbProjects = projectsRes.data.filter((p: any) => Boolean(p.slug));
-          const merged: any[] = [...validDbProjects];
-          FALLBACK_FEATURED_PROJECTS.forEach((fallbackProject) => {
-            if (merged.length < 3 && !merged.some((item) => item.slug === fallbackProject.slug)) {
-              merged.push(fallbackProject);
+        if (projectsRes.ok) {
+          const projectsData = await projectsRes.json();
+          if (!cancelled && Array.isArray(projectsData) && projectsData.length > 0) {
+            const validDbProjects = projectsData.filter((p: any) => Boolean(p.slug));
+            const merged: any[] = [...validDbProjects];
+            FALLBACK_FEATURED_PROJECTS.forEach((fallbackProject) => {
+              if (merged.length < 3 && !merged.some((item) => item.slug === fallbackProject.slug)) {
+                merged.push(fallbackProject);
+              }
+            });
+            const topThree = merged.slice(0, 3);
+            const changed =
+              topThree.length !== FALLBACK_FEATURED_PROJECTS.length ||
+              topThree.some(
+                (p: any, i: number) =>
+                  p.slug !== FALLBACK_FEATURED_PROJECTS[i]?.slug || p.title !== FALLBACK_FEATURED_PROJECTS[i]?.title
+              );
+            if (changed && topThree.length > 0) {
+              setFeaturedProjects(topThree);
             }
-          });
-          if (merged.length > 0) {
-            setFeaturedProjects(merged.slice(0, 3));
           }
         }
       } catch (error) {
@@ -71,23 +105,30 @@ export default function Home() {
       }
     };
 
+    const onFirstInteraction = () => {
+      void fetchHomepageData();
+    };
+
+    interactionEvents.forEach((evt) =>
+      window.addEventListener(evt, onFirstInteraction, { once: true, passive: true })
+    );
+
     const scheduleIdleFetch = () => {
       if (typeof window.requestIdleCallback === 'function') {
-        idleHandle = window.requestIdleCallback(() => {
-          timeoutHandle = window.setTimeout(() => { void fetchHomepageData(); }, 400);
-        }, { timeout: 1800 });
+        idleHandle = window.requestIdleCallback(
+          () => {
+            timeoutHandle = window.setTimeout(() => {
+              void fetchHomepageData();
+            }, 6000);
+          },
+          { timeout: 7000 }
+        );
       } else {
-        timeoutHandle = window.setTimeout(() => { void fetchHomepageData(); }, 1200);
+        timeoutHandle = window.setTimeout(() => {
+          void fetchHomepageData();
+        }, 6500);
       }
     };
-
-    const onEarlyScroll = () => {
-      if (window.scrollY > 120) {
-        void fetchHomepageData();
-      }
-    };
-
-    window.addEventListener('scroll', onEarlyScroll, { passive: true });
 
     if (document.readyState === 'complete') {
       scheduleIdleFetch();
@@ -97,7 +138,7 @@ export default function Home() {
 
     return () => {
       cancelled = true;
-      window.removeEventListener('scroll', onEarlyScroll);
+      removeInteractionListeners();
       window.removeEventListener('load', scheduleIdleFetch);
       if (idleHandle !== null && 'cancelIdleCallback' in window) {
         (window as any).cancelIdleCallback(idleHandle);
@@ -119,7 +160,7 @@ export default function Home() {
 
       <section className="relative overflow-hidden border-b border-zinc-200/60 px-6 pb-20 pt-28 md:px-12 md:pb-28 md:pt-44">
         <div className="pointer-events-none absolute -right-32 top-12 h-80 w-80 rounded-full bg-amber-100/60 blur-3xl" aria-hidden="true" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-12 md:gap-10">
+        <div className="relative mx-auto grid max-w-6xl items-center md:items-start gap-14 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-8 lg:col-span-8">
             <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-zinc-200 bg-white/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-600 shadow-sm backdrop-blur-sm">
               <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
@@ -164,14 +205,17 @@ export default function Home() {
             </dl>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[300px] md:col-span-4 md:max-w-[340px]">
+          <div className="relative mx-auto w-full max-w-[300px] md:col-span-4 md:mt-4 md:max-w-[340px]">
             <div className="absolute -inset-3 rounded-tr-[5rem] rounded-bl-[5rem] border border-amber-300/60" aria-hidden="true" />
             <div className="relative aspect-[3/4] overflow-hidden rounded-bl-[4.5rem] rounded-tr-[4.5rem] bg-zinc-100 shadow-xl shadow-zinc-900/10">
               <img
                 src="/avatar.webp"
+                srcSet="/avatar-400w.webp 400w, /avatar.webp 680w"
+                sizes="(max-width: 767px) 300px, 340px"
                 alt="Nguyễn Trọng Hữu - Chuyên gia tư vấn và phát triển giải pháp Web, App, AI"
                 width="340"
                 height="453"
+                fetchPriority="high"
                 decoding="async"
                 className="w-full h-full object-cover"
               />
@@ -188,22 +232,22 @@ export default function Home() {
         <div className="animate-marquee inline-flex space-x-8 md:space-x-12 items-center">
           {[...Array(4)].map((_, i) => (
             <React.Fragment key={i}>
-              <span className="text-lg md:text-2xl font-serif text-zinc-500">System Architecture</span>
-              <span className="text-zinc-300" aria-hidden="true">•</span>
-              <span className="text-lg md:text-2xl font-serif text-zinc-500">Web & App Development</span>
-              <span className="text-zinc-300" aria-hidden="true">•</span>
-              <span className="text-lg md:text-2xl font-serif text-zinc-500">AI Automation</span>
-              <span className="text-zinc-300" aria-hidden="true">•</span>
-              <span className="text-lg md:text-2xl font-serif text-zinc-500">Tech Consulting</span>
-              <span className="text-zinc-300" aria-hidden="true">•</span>
-              <span className="text-lg md:text-2xl font-serif text-zinc-500">Marketing Strategy</span>
-              <span className="text-zinc-300" aria-hidden="true">•</span>
+              <span className="text-lg md:text-2xl font-serif text-zinc-600 dark:text-zinc-400">System Architecture</span>
+              <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">•</span>
+              <span className="text-lg md:text-2xl font-serif text-zinc-600 dark:text-zinc-400">Web & App Development</span>
+              <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">•</span>
+              <span className="text-lg md:text-2xl font-serif text-zinc-600 dark:text-zinc-400">AI Automation</span>
+              <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">•</span>
+              <span className="text-lg md:text-2xl font-serif text-zinc-600 dark:text-zinc-400">Tech Consulting</span>
+              <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">•</span>
+              <span className="text-lg md:text-2xl font-serif text-zinc-600 dark:text-zinc-400">Marketing Strategy</span>
+              <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">•</span>
             </React.Fragment>
           ))}
         </div>
       </section>
 
-      <section className="py-24 md:py-32 bg-zinc-50 border-b border-zinc-200 px-6 md:px-12 overflow-hidden">
+      <section className="cv-section py-24 md:py-32 bg-zinc-50 border-b border-zinc-200 px-6 md:px-12 overflow-hidden">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-20 items-center">
             <div className="lg:col-span-5 order-2 lg:order-1 relative">
@@ -215,7 +259,6 @@ export default function Home() {
                   width="600"
                   height="750"
                   loading="lazy"
-                  fetchPriority="low"
                   decoding="async"
                   className="w-full h-full object-cover md:grayscale md:hover:grayscale-0 transition-all duration-700 hover:scale-105"
                 />
@@ -256,7 +299,7 @@ export default function Home() {
       </section>
 
       {/* Featured Projects Section */}
-      <section className="py-24 md:py-32 border-b border-zinc-200 px-6 md:px-12">
+      <section className="cv-section py-24 md:py-32 border-b border-zinc-200 px-6 md:px-12">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
             <div className="max-w-xl">
@@ -297,7 +340,6 @@ export default function Home() {
                         width="600"
                         height="338"
                         loading="lazy"
-                        fetchPriority="low"
                         decoding="async"
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
@@ -343,7 +385,7 @@ export default function Home() {
       </section>
 
       {/* Latest Blog Posts Section */}
-      <section className="py-24 md:py-32 bg-white px-6 md:px-12">
+      <section className="cv-section py-24 md:py-32 bg-white px-6 md:px-12">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
             <div className="max-w-xl">
@@ -375,7 +417,6 @@ export default function Home() {
                       width="400"
                       height="225"
                       loading="lazy"
-                      fetchPriority="low"
                       decoding="async"
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />

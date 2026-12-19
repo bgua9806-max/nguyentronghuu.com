@@ -9,6 +9,29 @@ export function stripDecorativeEmojis(value = ''): string {
     .replace(/(<(?:p|li|strong|span|div)[^>]*>)\s+/gi, '$1');
 }
 
+export function extractFaqsFromHtml(value = ''): { question: string; answer: string }[] {
+  if (!value) return [];
+  const faqs: { question: string; answer: string }[] = [];
+  const detailsRegex = /<details\b[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi;
+  for (const match of String(value).matchAll(detailsRegex)) {
+    const question = stripDecorativeEmojis(match[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+    const answer = stripDecorativeEmojis(
+      match[2]
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/\s+/g, ' ')
+        .trim()
+    );
+    if (question && answer && question.length >= 10 && answer.length >= 25) {
+      faqs.push({ question, answer });
+    }
+  }
+  return faqs;
+}
+
 export function cleanEditorialHtml(value = ''): string {
   if (!value) return '';
   let html = String(value)
@@ -46,15 +69,21 @@ export function cleanEditorialHtml(value = ''): string {
     'background: #f59e0b; color: #18181b;'
   );
 
-  // Wrap unwrapped tables in responsive container
+  // Wrap unwrapped tables in keyboard-accessible responsive region container
   const placeholders: string[] = [];
-  html = html.replace(/<div class="table-responsive-container">[\s\S]*?<\/table>\s*<\/div>/gi, (alreadyWrapped) => {
+  html = html.replace(/<div\b[^>]*class="table-responsive-container"[^>]*>[\s\S]*?<\/table>\s*<\/div>/gi, (alreadyWrapped) => {
+    const upgraded = alreadyWrapped.includes('tabindex=')
+      ? alreadyWrapped
+      : alreadyWrapped.replace(
+          /<div\b([^>]*class="table-responsive-container"[^>]*)>/i,
+          '<div tabindex="0" role="region" aria-label="Bảng dữ liệu phân tích"$1>'
+        );
     const token = `__WRAPPED_TABLE_${placeholders.length}__`;
-    placeholders.push(alreadyWrapped);
+    placeholders.push(upgraded);
     return token;
   });
   html = html.replace(/<table[\s\S]*?<\/table>/gi, (tableMatch) => {
-    return `<div class="table-responsive-container">${tableMatch}</div>`;
+    return `<div tabindex="0" role="region" aria-label="Bảng dữ liệu phân tích" class="table-responsive-container">${tableMatch}</div>`;
   });
   placeholders.forEach((original, index) => {
     html = html.replace(`__WRAPPED_TABLE_${index}__`, original);

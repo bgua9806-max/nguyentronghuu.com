@@ -5,8 +5,62 @@ import { Link, useParams, Navigate, useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { supabase } from '../lib/supabase';
 import { BLOG_POSTS, enrichPostRecord } from '../data';
-import { cleanEditorialHtml } from '../lib/contentUtils';
+import { cleanEditorialHtml, extractFaqsFromHtml } from '../lib/contentUtils';
 import { optimizeImageUrl } from '../lib/imageUtils';
+
+const TOPIC_TOKENS = [
+  'mcp',
+  'rag',
+  'fts5',
+  'vector',
+  'rbac',
+  'finops',
+  'token',
+  'cache',
+  'hitl',
+  'governance',
+  'evals',
+  'multi-agent',
+  'agent',
+  'idp',
+  'ocr',
+  'erp',
+  'crm',
+  'zalo',
+  'geo',
+  'seo',
+  'roi',
+  'tco',
+  'ads',
+  'marketing',
+  'sheets',
+];
+
+function rankRelatedPosts(current: any, candidates: any[], limit = 3): any[] {
+  const currentCat = String(current?.category || '').toLowerCase();
+  const currentText = `${current?.title || ''} ${current?.category || ''} ${current?.excerpt || ''}`.toLowerCase();
+  const activeTokens = TOPIC_TOKENS.filter((t) => currentText.includes(t));
+
+  return [...candidates]
+    .filter((item) => item && item.slug !== current?.slug && item.id !== current?.id)
+    .map((item) => {
+      const cat = String(item.category || '').toLowerCase();
+      const text = `${item.title || ''} ${item.category || ''} ${item.excerpt || ''} ${item.seo_description || ''}`.toLowerCase();
+      let score = 0;
+      if (currentCat && cat === currentCat) score += 5;
+      else if (currentCat && (cat.includes('ai') && currentCat.includes('ai'))) score += 2;
+      for (const token of activeTokens) {
+        if (text.includes(token)) score += 1.5;
+      }
+      return { item, score };
+    })
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return new Date(b.item.created_at || 0).getTime() - new Date(a.item.created_at || 0).getTime();
+    })
+    .slice(0, limit)
+    .map((entry) => entry.item);
+}
 
 const headingSlug = (value: string) =>
   value
@@ -102,40 +156,37 @@ export default function BlogPost() {
 
           const { data: relatedData } = await supabase
             .from('posts')
-            .select('*')
+            .select('id,slug,title,category,cover_image,excerpt,seo_description,created_at')
             .eq('status', 'published')
             .neq('id', data.id)
-            .limit(3)
+            .limit(18)
             .order('created_at', { ascending: false });
 
-          setRelatedPosts((relatedData || []).map((item) => enrichPostRecord(item)));
+          const enrichedCandidates = (relatedData || []).map((item) => enrichPostRecord(item));
+          setRelatedPosts(rankRelatedPosts(enriched, enrichedCandidates, 3));
         } else {
           const staticPost = BLOG_POSTS.find((p) => p.slug === slug || String(p.id) === slug);
           if (staticPost) {
-            setPost(
+            const enrichedStatic = enrichPostRecord({
+              ...staticPost,
+              cover_image: (staticPost as any).cover_image || staticPost.img,
+              created_at: (staticPost as any).created_at || new Date().toISOString(),
+              status: 'published',
+              views: 142,
+              likes: 24,
+              seo_title: (staticPost as any).seo_title || `${staticPost.title} | Nguyễn Trọng Hữu`,
+              seo_description: (staticPost as any).seo_description || staticPost.excerpt || staticPost.title,
+            });
+            setPost(enrichedStatic);
+            setLikes(24);
+            const fallbackCandidates = BLOG_POSTS.filter((p) => p.slug !== slug).map((p) =>
               enrichPostRecord({
-                ...staticPost,
-                cover_image: staticPost.img,
-                created_at: new Date().toISOString(),
-                status: 'published',
-                views: 142,
-                likes: 24,
-                seo_title: `${staticPost.title} | Nguyễn Trọng Hữu`,
-                seo_description: staticPost.excerpt || staticPost.title,
+                ...p,
+                cover_image: (p as any).cover_image || p.img,
+                created_at: (p as any).created_at || new Date().toISOString(),
               })
             );
-            setLikes(24);
-            setRelatedPosts(
-              BLOG_POSTS.filter((p) => p.slug !== slug)
-                .slice(0, 3)
-                .map((p) =>
-                  enrichPostRecord({
-                    ...p,
-                    cover_image: p.img,
-                    created_at: new Date().toISOString(),
-                  })
-                )
-            );
+            setRelatedPosts(rankRelatedPosts(enrichedStatic, fallbackCandidates, 3));
           } else {
             throw error || new Error('Post not found');
           }
@@ -144,30 +195,26 @@ export default function BlogPost() {
         console.error('Error fetching post:', error);
         const staticPost = BLOG_POSTS.find((p) => p.slug === slug || String(p.id) === slug);
         if (staticPost) {
-          setPost(
+          const enrichedStatic = enrichPostRecord({
+            ...staticPost,
+            cover_image: (staticPost as any).cover_image || staticPost.img,
+            created_at: (staticPost as any).created_at || new Date().toISOString(),
+            status: 'published',
+            views: 142,
+            likes: 24,
+            seo_title: (staticPost as any).seo_title || `${staticPost.title} | Nguyễn Trọng Hữu`,
+            seo_description: (staticPost as any).seo_description || staticPost.excerpt || staticPost.title,
+          });
+          setPost(enrichedStatic);
+          setLikes(24);
+          const fallbackCandidates = BLOG_POSTS.filter((p) => p.slug !== slug).map((p) =>
             enrichPostRecord({
-              ...staticPost,
-              cover_image: staticPost.img,
-              created_at: new Date().toISOString(),
-              status: 'published',
-              views: 142,
-              likes: 24,
-              seo_title: `${staticPost.title} | Nguyễn Trọng Hữu`,
-              seo_description: staticPost.excerpt || staticPost.title,
+              ...p,
+              cover_image: (p as any).cover_image || p.img,
+              created_at: (p as any).created_at || new Date().toISOString(),
             })
           );
-          setLikes(24);
-          setRelatedPosts(
-            BLOG_POSTS.filter((p) => p.slug !== slug)
-              .slice(0, 3)
-              .map((p) =>
-                enrichPostRecord({
-                  ...p,
-                  cover_image: p.img,
-                  created_at: new Date().toISOString(),
-                })
-              )
-          );
+          setRelatedPosts(rankRelatedPosts(enrichedStatic, fallbackCandidates, 3));
         } else {
           navigate('/blog');
         }
@@ -271,6 +318,7 @@ export default function BlogPost() {
   };
 
   const preparedContent = preparePostContent(post.content || '');
+  const extractedFaqs = extractFaqsFromHtml(preparedContent.html);
   const wordCount = preparedContent.html.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
   const readingMinutes = Math.max(1, Math.ceil(wordCount / 220));
   const summaryText = post.excerpt || post.seo_description;
@@ -298,6 +346,7 @@ export default function BlogPost() {
           modifiedTime={post.updated_at || post.created_at}
           articleSection={post.category}
           wordCount={wordCount}
+          faqs={extractedFaqs.length > 0 ? extractedFaqs : undefined}
           breadcrumbs={[
             { name: 'Trang chủ', url: 'https://nguyentronghuu.com' },
             { name: 'Bài viết', url: 'https://nguyentronghuu.com/blog' },
@@ -430,11 +479,30 @@ export default function BlogPost() {
             className="mb-10 rounded-xl border border-zinc-200 bg-zinc-50 p-5 text-sm leading-relaxed text-zinc-600"
             aria-label="Thông tin biên tập"
           >
-            <strong className="text-zinc-900">Về nội dung này:</strong> Bài viết do Nguyễn Trọng Hữu chịu trách nhiệm biên tập. Ngày xuất bản và cập nhật được hiển thị ở đầu bài; nguồn bên ngoài, khi được sử dụng, được liên kết trong nội dung.{' '}
-            <Link to="/editorial-policy" className="font-semibold text-amber-700 underline underline-offset-4">
-              Xem nguyên tắc biên tập
-            </Link>
-            .
+            <p>
+              <strong className="text-zinc-900">Về nội dung này:</strong> Bài viết do Nguyễn Trọng Hữu trực tiếp kiến trúc, kiểm chứng kỹ thuật và chịu trách nhiệm biên tập. Ngày xuất bản và cập nhật được hiển thị ở đầu bài.{' '}
+              <Link to="/editorial-policy" className="font-semibold text-amber-700 underline underline-offset-4">
+                Xem nguyên tắc biên tập
+              </Link>
+              .
+            </p>
+            <div className="mt-4 pt-4 border-t border-zinc-200/80 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-medium text-zinc-500">
+                Cần tư vấn áp dụng kiến trúc này vào quy trình thực tế của doanh nghiệp?
+              </span>
+              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                <Link to="/projects" className="text-zinc-800 dark:text-zinc-200 hover:text-amber-700 dark:hover:text-amber-400 underline underline-offset-4">
+                  Xem Case Study
+                </Link>
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-1 rounded-full bg-zinc-950 dark:bg-amber-500 px-3.5 py-1.5 text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-amber-400 transition-colors"
+                >
+                  <span>Đặt lịch trao đổi</span>
+                  <ArrowUpRight size={13} />
+                </Link>
+              </div>
+            </div>
           </aside>
 
           <div className="flex flex-wrap items-center justify-between gap-3 mb-12">
@@ -625,7 +693,7 @@ export default function BlogPost() {
         {/* Related Posts Section */}
         {relatedPosts.length > 0 && (
           <section className="border-t border-zinc-200 pt-16 mt-16">
-            <h2 className="text-2xl font-serif text-zinc-900 mb-8">Bài viết gợi ý</h2>
+            <h2 className="text-2xl font-serif text-zinc-900 mb-8">Bài viết cùng chuyên đề</h2>
             <div className="flex overflow-x-auto md:grid md:grid-cols-3 gap-6 md:gap-8 pb-8 md:pb-0 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] -mx-6 px-6 md:mx-0 md:px-0">
               {relatedPosts.map((rp) => (
                 <Link

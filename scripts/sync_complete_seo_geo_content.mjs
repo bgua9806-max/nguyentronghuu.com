@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import {
   ENRICHED_PROJECTS,
   ENRICHED_POSTS,
+  ENTERPRISE_AI_PILLARS,
   sanitizeRichHtml,
   stripEmojis,
 } from './enriched_cms_content.mjs';
@@ -23,9 +24,10 @@ async function syncSupabase() {
   const supabase = createClient(supabaseUrl, supabaseKey);
   let updatedProjects = 0;
   let updatedPosts = 0;
+  let insertedPosts = 0;
   let updatedServices = 0;
 
-  // 1. Update 11 enriched projects (10 incomplete + cleaned fourland-crm-3d)
+  // 1. Update enriched projects
   for (const proj of ENRICHED_PROJECTS) {
     const payload = {
       seo_title: proj.seo_title,
@@ -49,7 +51,7 @@ async function syncSupabase() {
     }
   }
 
-  // Also sanitize any remaining projects in Supabase (e.g. agent-hub) if they contain violet inline styles or emojis
+  // Sanitize remaining projects in Supabase
   const { data: allProjects } = await supabase.from('projects').select('id, slug, title, seo_description, content');
   for (const row of allProjects || []) {
     const cleanedContent = sanitizeRichHtml(row.content || '');
@@ -64,28 +66,78 @@ async function syncSupabase() {
     }
   }
 
-  // 2. Update 18 enriched blog posts
+  // 2. Upsert 10 Enterprise AI Pillar Articles + Update 18 enriched posts
+  const pillarSlugs = new Set(ENTERPRISE_AI_PILLARS.map((p) => p.slug));
+
   for (const post of ENRICHED_POSTS) {
-    const payload = {
-      seo_title: post.seo_title,
-      seo_description: post.seo_description,
-      excerpt: post.excerpt,
-      content: sanitizeRichHtml(post.content),
-      updated_at: new Date().toISOString(),
-    };
-    const { data, error } = await supabase
+    const isPillar = pillarSlugs.has(post.slug);
+    const { data: existing, error: findErr } = await supabase
       .from('posts')
-      .update(payload)
+      .select('id, slug')
       .eq('slug', post.slug)
-      .select('id, slug');
-    if (error) {
-      console.warn(`Post [${post.slug}] update warning:`, error.message);
-    } else if (data && data.length > 0) {
-      updatedPosts += data.length;
+      .maybeSingle();
+
+    if (findErr) {
+      console.warn(`Post [${post.slug}] lookup warning:`, findErr.message);
+      continue;
+    }
+
+    if (existing) {
+      const updatePayload = {
+        title: stripEmojis(post.title),
+        seo_title: post.seo_title,
+        seo_description: post.seo_description,
+        excerpt: post.excerpt,
+        content: sanitizeRichHtml(post.content),
+        updated_at: post.updated_at || new Date().toISOString(),
+        ...(isPillar
+          ? {
+              category: post.category,
+              cover_image: post.cover_image,
+              status: 'published',
+              created_at: post.created_at,
+            }
+          : {}),
+      };
+      const { data, error } = await supabase
+        .from('posts')
+        .update(updatePayload)
+        .eq('id', existing.id)
+        .select('id');
+      if (error) {
+        console.warn(`Post [${post.slug}] update warning:`, error.message);
+      } else if (data?.length) {
+        updatedPosts += data.length;
+      }
+    } else if (isPillar) {
+      const insertPayload = {
+        slug: post.slug,
+        title: stripEmojis(post.title),
+        category: post.category,
+        cover_image: post.cover_image,
+        seo_title: post.seo_title,
+        seo_description: post.seo_description,
+        excerpt: post.excerpt,
+        content: sanitizeRichHtml(post.content),
+        status: 'published',
+        views: 0,
+        likes: 0,
+        created_at: post.created_at,
+        updated_at: post.updated_at || post.created_at,
+      };
+      const { data, error } = await supabase
+        .from('posts')
+        .insert([insertPayload])
+        .select('id');
+      if (error) {
+        console.error(`Post [${post.slug}] insert error:`, error.message);
+      } else if (data?.length) {
+        insertedPosts += data.length;
+      }
     }
   }
 
-  // Sanitize any remaining posts in Supabase for decorative emojis or violet boxes (e.g. bien-claude, agent-hub)
+  // Sanitize any remaining posts in Supabase
   const { data: allPosts } = await supabase.from('posts').select('id, slug, title, excerpt, seo_description, content');
   for (const row of allPosts || []) {
     const cleanedContent = sanitizeRichHtml(row.content || '');
@@ -110,7 +162,7 @@ async function syncSupabase() {
     }
   }
 
-  // 3. Sanitize services in Supabase (e.g. chatgpt-ads-agent-automation 💬 emoji + blue box)
+  // 3. Sanitize services in Supabase
   const { data: allServices } = await supabase.from('services').select('id, slug, title, description, content');
   for (const svc of allServices || []) {
     const cleanedContent = sanitizeRichHtml(svc.content || '');
@@ -135,7 +187,9 @@ async function syncSupabase() {
     }
   }
 
-  console.log(`Supabase live sync summary: projects=${updatedProjects}, posts=${updatedPosts}, services=${updatedServices}`);
+  console.log(
+    `Supabase live sync summary: projects_updated=${updatedProjects}, posts_inserted=${insertedPosts}, posts_updated=${updatedPosts}, services_updated=${updatedServices}`
+  );
 }
 
 async function updateLocalDataTs() {
@@ -143,14 +197,17 @@ async function updateLocalDataTs() {
   const dataModuleUrl = new URL(`file:///${dataPath.replace(/\\/g, '/')}?t=${Date.now()}`);
   const mod = await import(dataModuleUrl.href);
 
+  const enrichedPostsBySlug = new Map(ENRICHED_POSTS.map((p) => [p.slug, p]));
   const enrichedPostsById = new Map(ENRICHED_POSTS.map((p) => [p.id, p]));
   const enrichedProjectsById = new Map(ENRICHED_PROJECTS.map((p) => [p.id, p]));
+  const pillarSlugs = new Set(ENTERPRISE_AI_PILLARS.map((p) => p.slug));
 
-  const updatedBlogPosts = mod.BLOG_POSTS.map((post) => {
-    const rich = enrichedPostsById.get(post.id);
+  const existingNonPillarPosts = mod.BLOG_POSTS.filter((p) => !pillarSlugs.has(p.slug)).map((post) => {
+    const rich = enrichedPostsBySlug.get(post.slug) || enrichedPostsById.get(post.id);
     if (rich) {
       return {
         ...post,
+        title: stripEmojis(rich.title || post.title),
         slug: rich.slug,
         seo_title: rich.seo_title,
         seo_description: rich.seo_description,
@@ -165,6 +222,27 @@ async function updateLocalDataTs() {
       content: sanitizeRichHtml(post.content),
     };
   });
+
+  // Sort pillars newest-first so latest pillars lead BLOG_POSTS cleanly
+  const formattedPillars = [...ENTERPRISE_AI_PILLARS]
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    .map((p) => ({
+      id: p.id,
+      title: stripEmojis(p.title),
+      slug: p.slug,
+      date: new Date(p.created_at).toLocaleDateString('vi-VN'),
+      created_at: p.created_at,
+      updated_at: p.updated_at,
+      category: p.category,
+      img: p.cover_image,
+      cover_image: p.cover_image,
+      seo_title: p.seo_title,
+      seo_description: p.seo_description,
+      excerpt: p.excerpt,
+      content: sanitizeRichHtml(p.content),
+    }));
+
+  const updatedBlogPosts = [...formattedPillars, ...existingNonPillarPosts];
 
   const updatedProjectsData = mod.PROJECTS_DATA.map((proj) => {
     const rich = enrichedProjectsById.get(proj.id);
@@ -212,10 +290,11 @@ export function enrichPostRecord(post: any) {
   const dbContent = String(post.content || '');
   return {
     ...post,
+    title: post.title || fallback.title,
     seo_title: post.seo_title || (fallback as any).seo_title || post.title,
     seo_description: post.seo_description || (fallback as any).seo_description || fallback.excerpt || post.excerpt,
     excerpt: post.excerpt || fallback.excerpt || (fallback as any).seo_description,
-    cover_image: post.cover_image || fallback.img,
+    cover_image: post.cover_image || (fallback as any).cover_image || fallback.img,
     content: dbContent.length >= 2000 ? dbContent : fallback.content,
   };
 }

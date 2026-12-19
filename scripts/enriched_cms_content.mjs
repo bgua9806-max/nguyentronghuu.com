@@ -1,8 +1,20 @@
 import { ENRICHED_PROJECTS } from './enriched_projects.mjs';
 import { ENRICHED_POSTS_PART1 } from './enriched_posts_part1.mjs';
 import { ENRICHED_POSTS_PART2 } from './enriched_posts_part2.mjs';
+import { ENTERPRISE_AI_PILLARS_PART1 } from './enterprise_ai_pillars_part1.mjs';
+import { ENTERPRISE_AI_PILLARS_PART2 } from './enterprise_ai_pillars_part2.mjs';
 
-export const ENRICHED_POSTS = [...ENRICHED_POSTS_PART1, ...ENRICHED_POSTS_PART2];
+export const ENTERPRISE_AI_PILLARS = [
+  ...ENTERPRISE_AI_PILLARS_PART1,
+  ...ENTERPRISE_AI_PILLARS_PART2,
+];
+
+export const ENRICHED_POSTS = [
+  ...ENTERPRISE_AI_PILLARS,
+  ...ENRICHED_POSTS_PART1,
+  ...ENRICHED_POSTS_PART2,
+];
+
 export { ENRICHED_PROJECTS };
 
 export const ENRICHED_PROJECTS_BY_SLUG = new Map(
@@ -22,6 +34,29 @@ export function stripEmojis(value = '') {
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/(<h[1-6][^>]*>)\s+/gi, '$1')
     .replace(/(<(?:p|li|strong|span|div)[^>]*>)\s+/gi, '$1');
+}
+
+export function extractFaqsFromHtml(value = '') {
+  if (!value) return [];
+  const faqs = [];
+  const detailsRegex = /<details\b[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi;
+  for (const match of String(value).matchAll(detailsRegex)) {
+    const question = stripEmojis(match[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+    const answer = stripEmojis(
+      match[2]
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/\s+/g, ' ')
+        .trim()
+    );
+    if (question && answer && question.length >= 10 && answer.length >= 25) {
+      faqs.push({ question, answer });
+    }
+  }
+  return faqs;
 }
 
 export function sanitizeRichHtml(value = '') {

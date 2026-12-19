@@ -4,6 +4,7 @@ import { getServiceFaqs } from '../src/data/serviceFaqs.js';
 import {
   ENRICHED_PROJECTS_BY_SLUG,
   ENRICHED_POSTS_BY_SLUG,
+  extractFaqsFromHtml,
   sanitizeRichHtml,
   stripEmojis,
 } from './enriched_cms_content.mjs';
@@ -28,6 +29,11 @@ const PERSON_ENTITY = {
     'AI Automation',
     'Multi-Agent Systems',
     'Model Context Protocol (MCP)',
+    'Enterprise RAG Architecture',
+    'AI FinOps & Prompt Caching',
+    'AI Governance & Human-in-the-Loop',
+    'LLM Evaluation & Guardrails',
+    'AI Document Intelligence (IDP)',
     'Web Development',
     'Mobile App Development',
     'System Architecture',
@@ -62,6 +68,7 @@ const stripHtml = (value = '') => stripEmojis(String(value))
 const htmlToPlainMarkdown = (value = '') => stripEmojis(String(value))
   .replace(/<script[\s\S]*?<\/script>/gi, '')
   .replace(/<style[\s\S]*?<\/style>/gi, '')
+  .replace(/<details\b[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi, (_, q, a) => `\n- **${stripHtml(q)}**\n  ${stripHtml(a)}\n`)
   .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, (_, inner) => `\n\n### ${stripHtml(inner)}\n`)
   .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, (_, inner) => `\n\n#### ${stripHtml(inner)}\n`)
   .replace(/<h4[^>]*>([\s\S]*?)<\/h4>/gi, (_, inner) => `\n\n**${stripHtml(inner)}**\n`)
@@ -85,13 +92,36 @@ const truncate = (value, max = 160) => {
   return `${clean.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
 };
 
-const sanitizeContentHtml = (value = '') => sanitizeRichHtml(String(value))
-  .replace(/<script[\s\S]*?<\/script>/gi, '')
-  .replace(/<style[\s\S]*?<\/style>/gi, '')
-  .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
-  .replace(/\son[a-z]+\s*=\s*(["'])[\s\S]*?\1/gi, '')
-  .replace(/\s(?:href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\1/gi, '')
-  .replace(/\\n/g, '\n');
+const sanitizeContentHtml = (value = '') => {
+  let html = sanitizeRichHtml(String(value))
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*(["'])[\s\S]*?\1/gi, '')
+    .replace(/\s(?:href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\1/gi, '')
+    .replace(/\\n/g, '\n');
+
+  const placeholders = [];
+  html = html.replace(/<div\b[^>]*class="table-responsive-container"[^>]*>[\s\S]*?<\/table>\s*<\/div>/gi, (alreadyWrapped) => {
+    const upgraded = alreadyWrapped.includes('tabindex=')
+      ? alreadyWrapped
+      : alreadyWrapped.replace(
+          /<div\b([^>]*class="table-responsive-container"[^>]*)>/i,
+          '<div tabindex="0" role="region" aria-label="Bảng dữ liệu phân tích"$1>'
+        );
+    const token = `__WRAPPED_TABLE_${placeholders.length}__`;
+    placeholders.push(upgraded);
+    return token;
+  });
+  html = html.replace(/<table[\s\S]*?<\/table>/gi, (tableMatch) => {
+    return `<div tabindex="0" role="region" aria-label="Bảng dữ liệu phân tích" class="table-responsive-container">${tableMatch}</div>`;
+  });
+  placeholders.forEach((original, index) => {
+    html = html.replace(`__WRAPPED_TABLE_${index}__`, original);
+  });
+
+  return html;
+};
 
 const faqSchema = (url, faqs) => faqs?.length ? {
   '@context': 'https://schema.org',
@@ -154,6 +184,7 @@ const routeSchema = (page, allPages = []) => {
       datePublished: page.publishedTime,
       dateModified: page.modifiedTime || page.publishedTime,
       articleSection: page.section,
+      ...(page.section ? { keywords: `${page.section}, AI Doanh nghiệp, AI Automation` } : {}),
       wordCount: stripHtml(page.content).split(/\s+/).filter(Boolean).length,
       inLanguage: 'vi-VN',
       author: PERSON_ENTITY,
@@ -356,7 +387,7 @@ const renderSeoContent = (page, allPages) => {
     : page.kind === 'project'
       ? `<aside><strong>Phạm vi công bố:</strong> Tên khách hàng hoặc dữ liệu nhạy cảm có thể được khái quát; kết quả định lượng áp dụng trong phạm vi và thời gian nêu trong dự án. <a href="${SITE_URL}/editorial-policy">Xem nguyên tắc công bố</a>.</aside>`
       : '';
-  const faqs = page.faqs?.length ? `<section aria-labelledby="faq-title"><h2 id="faq-title">Câu hỏi thường gặp</h2>${page.faqs.map((item) => `<details><summary>${escapeHtml(stripEmojis(item.question))}</summary><p>${escapeHtml(stripEmojis(item.answer))}</p></details>`).join('')}</section>` : '';
+  const faqs = page.kind !== 'article' && page.faqs?.length ? `<section aria-labelledby="faq-title"><h2 id="faq-title">Câu hỏi thường gặp</h2>${page.faqs.map((item) => `<details><summary>${escapeHtml(stripEmojis(item.question))}</summary><p>${escapeHtml(stripEmojis(item.answer))}</p></details>`).join('')}</section>` : '';
   const childPrefix = page.route === '/' ? null : `${page.route}/`;
   const children = childPrefix ? allPages.filter((item) => item.route.startsWith(childPrefix) && item.route !== page.route) : [];
   const homeGroups = page.route === '/' ? [
@@ -514,6 +545,7 @@ const dynamicPages = async () => {
       const seoTitle = stripEmojis(raw.seo_title || rich?.seo_title || raw.title);
       const seoDesc = stripEmojis(raw.seo_description || rich?.seo_description || raw.excerpt || rich?.excerpt || `Bài viết ${raw.title} của Nguyễn Trọng Hữu.`);
       const cleanTitle = stripEmojis(raw.title);
+      const faqs = extractFaqsFromHtml(content);
       return {
         route: `/blog/${raw.slug}`,
         title: seoTitle,
@@ -523,6 +555,7 @@ const dynamicPages = async () => {
         kind: 'article',
         section: raw.category,
         content,
+        ...(faqs.length ? { faqs } : {}),
         publishedTime: raw.created_at,
         modifiedTime: raw.updated_at || raw.created_at,
         lastmod: raw.updated_at || raw.created_at,

@@ -7,28 +7,31 @@ import SEO from '../components/SEO';
 import { supabase } from '../lib/supabase';
 import { optimizeImageUrl } from '../lib/imageUtils';
 
-type BlogFilterId = 'all' | 'ai' | 'arch' | 'automation' | 'growth';
+type BlogFilterId = 'all' | 'agent_mcp' | 'rag_data' | 'finops_gov' | 'ops_erp' | 'growth_geo';
 
 const BLOG_FILTERS: { id: BlogFilterId; label: string }[] = [
-  { id: 'all', label: 'Tất cả' },
-  { id: 'ai', label: 'AI Agent & MCP' },
-  { id: 'arch', label: 'Kiến trúc & SaaS' },
-  { id: 'automation', label: 'Automation & Vận hành' },
-  { id: 'growth', label: 'SEO, GEO & Growth' },
+  { id: 'all', label: 'Tất cả chuyên đề' },
+  { id: 'agent_mcp', label: 'Multi-Agent & MCP' },
+  { id: 'rag_data', label: 'Enterprise RAG & IDP' },
+  { id: 'finops_gov', label: 'FinOps, Evals & Bảo mật' },
+  { id: 'ops_erp', label: 'Vận hành, CRM & Zalo' },
+  { id: 'growth_geo', label: 'SEO, GEO & Growth' },
 ];
 
 function matchesBlogFilter(post: any, filter: BlogFilterId): boolean {
   if (filter === 'all') return true;
   const haystack = `${post.category || ''} ${post.title || ''} ${post.excerpt || ''}`.toLowerCase();
   switch (filter) {
-    case 'ai':
-      return /ai|agent|mcp|llm|prompt|gemini|claude|gpt|mausbot/.test(haystack);
-    case 'arch':
-      return /web|app|saas|kiến trúc|architecture|crm|3d|system|hệ thống|database|supabase/.test(haystack);
-    case 'automation':
-      return /automation|tự động|n8n|workflow|zalo|vận hành/.test(haystack);
-    case 'growth':
-      return /seo|geo|marketing|ads|meta|tiktok|google|tăng trưởng|content|thương hiệu|chuyển đổi/.test(haystack);
+    case 'agent_mcp':
+      return /multi-agent|mcp|orchestration|đa tác tử|claude|gemini|agenthub|mausbot/.test(haystack);
+    case 'rag_data':
+      return /rag|fts5|vector|tri thức|knowledge|idp|hóa đơn|chứng từ|bóc tách/.test(haystack);
+    case 'finops_gov':
+      return /finops|token|cache|hitl|governance|bảo mật|security|evals|kiểm thử|roi|tco|sai lầm/.test(haystack);
+    case 'ops_erp':
+      return /zalo|erp|crm|worktree|sheets|sales|chăm sóc khách hàng|f&b|90 ngày|nhân sự/.test(haystack);
+    case 'growth_geo':
+      return /seo|geo|marketing|ads|meta|tiktok|google|tăng trưởng|content|thương hiệu|chuyển đổi|ui\/ux/.test(haystack);
     default:
       return true;
   }
@@ -62,13 +65,14 @@ export default function BlogList() {
             combined.unshift(
               enrichPostRecord({
                 ...p,
-                cover_image: p.img,
+                cover_image: (p as any).cover_image || p.img,
                 status: 'published',
-                created_at: new Date().toISOString(),
+                created_at: (p as any).created_at || new Date().toISOString(),
               })
             );
           }
         });
+        combined.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
         setPosts(combined);
       } catch (error) {
         console.error('Error fetching posts:', error);
@@ -76,9 +80,9 @@ export default function BlogList() {
           BLOG_POSTS.map((p) =>
             enrichPostRecord({
               ...p,
-              cover_image: p.img,
+              cover_image: (p as any).cover_image || p.img,
               status: 'published',
-              created_at: new Date().toISOString(),
+              created_at: (p as any).created_at || new Date().toISOString(),
             })
           )
         );
@@ -89,6 +93,25 @@ export default function BlogList() {
 
     fetchPosts();
   }, []);
+
+  const filterCounts = useMemo(() => {
+    const counts: Record<BlogFilterId, number> = {
+      all: posts.length,
+      agent_mcp: 0,
+      rag_data: 0,
+      finops_gov: 0,
+      ops_erp: 0,
+      growth_geo: 0,
+    };
+    for (const post of posts) {
+      for (const f of BLOG_FILTERS) {
+        if (f.id !== 'all' && matchesBlogFilter(post, f.id)) {
+          counts[f.id] += 1;
+        }
+      }
+    }
+    return counts;
+  }, [posts]);
 
   const filteredPosts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -109,11 +132,11 @@ export default function BlogList() {
       className="pt-32 pb-24 md:pt-40 md:pb-32 bg-white px-6 md:px-12 min-h-screen"
     >
       <SEO
-        title="Blog Công nghệ, Kiến trúc Hệ thống & AI Automation"
-        description="Góc nhìn thực chiến từ Nguyễn Trọng Hữu về phát triển Web/App, kiến trúc Multi-Agent AI, giao thức MCP, Technical SEO, GEO và tăng trưởng số cho doanh nghiệp."
+        title="Thư viện Kiến trúc AI Doanh nghiệp, Hệ thống & Tăng trưởng"
+        description="Hệ thống bài phân tích chuyên sâu từ Nguyễn Trọng Hữu về Enterprise RAG tiếng Việt, Model Context Protocol (MCP), AI FinOps, HITL Governance, LLM Evals, Multi-Agent và Technical GEO."
         type="collection"
         url="https://nguyentronghuu.com/blog"
-        keywords="blog công nghệ, AI Automation, Multi-Agent MCP, kiến trúc phần mềm, Technical SEO, GEO, Digital Marketing"
+        keywords="AI doanh nghiệp, Enterprise RAG tiếng Việt, Model Context Protocol MCP, AI FinOps, Multi-Agent Orchestration, LLM Evals, Technical GEO"
         breadcrumbs={[
           { name: 'Trang chủ', url: 'https://nguyentronghuu.com' },
           { name: 'Bài viết', url: 'https://nguyentronghuu.com/blog' },
@@ -128,42 +151,52 @@ export default function BlogList() {
           className="mb-12 md:mb-16 max-w-3xl"
         >
           <p className="text-xs md:text-sm font-bold text-zinc-500 uppercase tracking-widest mb-6 md:mb-8">
-            Góc nhìn &amp; Phân tích
+            Thư viện Tri thức &amp; Kiến trúc Thực chiến
           </p>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif text-zinc-900 leading-[1.16] md:leading-[1.12] tracking-tight text-balance mb-6">
-            Đúc kết thực chiến từ <span className="italic text-zinc-500 font-light">sản phẩm &amp; vận hành.</span>
+            Kiến trúc AI chuyên sâu <span className="italic text-zinc-500 font-light">ứng dụng trong doanh nghiệp.</span>
           </h1>
           <p className="text-base sm:text-lg text-zinc-600 leading-relaxed max-w-2xl">
-            Các bài phân tích chuyên sâu về kiến trúc Web/App, hệ thống Multi-Agent AI, tối ưu tìm kiếm thế hệ mới (SEO &amp; GEO) và chiến lược tăng trưởng đo lường được.
+            Tuyển tập phân tích kỹ thuật và quản trị vận hành từ dự án thực tế: từ Enterprise RAG tiếng Việt, giao thức MCP, tối ưu chi phí AI FinOps, kiểm thử chống ảo giác LLM Evals đến chiến lược ROI &amp; GEO B2B.
           </p>
         </motion.div>
 
         <search
-          aria-label="Tìm kiếm và lọc bài viết"
+          aria-label="Tìm kiếm và lọc bài viết theo chuyên đề"
           className="mb-10 flex flex-col gap-4 md:mb-14 lg:flex-row lg:items-center lg:justify-between"
         >
           <div className="flex flex-wrap items-center gap-2">
             {BLOG_FILTERS.map((filter) => {
               const isActive = activeFilter === filter.id;
+              const count = filterCounts[filter.id];
               return (
                 <button
                   key={filter.id}
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setActiveFilter(filter.id)}
-                  className={`rounded-full border px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-300 ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-300 ${
                     isActive
                       ? 'border-zinc-950 bg-zinc-950 text-white dark:border-amber-500 dark:bg-amber-500 dark:text-zinc-950'
                       : 'border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 text-zinc-600 dark:text-zinc-300 hover:border-amber-400 dark:hover:border-amber-500/60 hover:text-zinc-950 dark:hover:text-white'
                   }`}
                 >
-                  {filter.label}
+                  <span>{filter.label}</span>
+                  {!isLoading && count > 0 && (
+                    <span
+                      className={`tabular-nums text-[10px] ${
+                        isActive ? 'text-amber-300 dark:text-zinc-900' : 'text-zinc-400 dark:text-zinc-500'
+                      }`}
+                    >
+                      ({count})
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
 
-          <div className="w-full lg:w-72">
+          <div className="w-full lg:w-72 shrink-0">
             <label htmlFor="blog-search-input" className="sr-only">
               Tìm bài viết theo từ khóa
             </label>
@@ -173,7 +206,7 @@ export default function BlogList() {
               inputMode="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm theo chủ đề, công nghệ..."
+              placeholder="Tìm RAG, MCP, FinOps, Zalo, GEO..."
               className="w-full rounded-full border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 px-4 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-amber-500 focus:bg-white dark:focus:bg-zinc-900 focus:outline-none transition-colors"
             />
           </div>
@@ -200,7 +233,7 @@ export default function BlogList() {
                   viewport={{ once: true, margin: '-50px' }}
                   variants={{
                     initial: { opacity: 0, y: 20 },
-                    whileInView: { opacity: 1, y: 0, transition: { duration: 0.5, delay: Math.min(idx * 0.05, 0.25) } },
+                    whileInView: { opacity: 1, y: 0, transition: { duration: 0.5, delay: Math.min(idx * 0.04, 0.2) } },
                   }}
                 >
                   <Link

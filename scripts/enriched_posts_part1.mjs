@@ -178,7 +178,7 @@ export const ENRICHED_POSTS_PART1 = [
   {
     id: 4,
     slug: "ai-agent-l-g-ti-sao-doanh-nghip-vit-nam-cn-trin-khai-ngay-trong-2024",
-    title: "AI Agent là gì? Tại sao doanh nghiệp Việt Nam cần triển khai ngay trong 2024",
+    title: "AI Agent là gì? Vì sao doanh nghiệp Việt Nam cần triển khai sớm để bứt phá vận hành",
     seo_title: "AI Agent Là Gì? Ứng Dụng Thực Tế Cho Doanh Nghiệp Việt Nam",
     seo_description: "Giải thích rõ AI Agent là gì, sự khác biệt giữa AI Agent tự chủ với khung chat LLM thông thường và 4 bài toán vận hành doanh nghiệp Việt Nam nên áp dụng ngay.",
     excerpt: "AI Agent là hệ thống trí tuệ nhân tạo có khả năng hiểu mục tiêu, lập kế hoạch nhiều bước và chủ động gọi công cụ (API, CRM, Database) để hoàn thành công việc thực tế.",
@@ -409,7 +409,7 @@ export const ENRICHED_POSTS_PART1 = [
   {
     id: 8,
     slug: "xu-hng-ai-agent-2025-multi-agent-system-v-tng-lai-ca-doanh-nghip-t-vn-hnh",
-    title: "Xu hướng AI Agent 2025: Multi-Agent System và tương lai của doanh nghiệp tự vận hành",
+    title: "Kiến trúc Multi-Agent System và tương lai của doanh nghiệp tự vận hành",
     seo_title: "Multi-Agent System Là Gì? Kiến Trúc Hệ Thống Đa Tác Tử Doanh Nghiệp",
     seo_description: "Phân tích kiến trúc Multi-Agent System (Hệ thống Đa tác tử): cách điều phối nhiều AI Agent chuyên môn theo phòng ban qua Orchestrator và giao thức MCP an toàn, hiệu quả.",
     excerpt: "Thay vì nhồi mọi nghiệp vụ vào một bot duy nhất dễ sai sót, kiến trúc Multi-Agent System phân tách thành các tác tử chuyên môn phối hợp qua tầng điều phối trung tâm.",

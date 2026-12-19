@@ -1,4 +1,4 @@
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useEffect, useRef, useState, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { Menu, X, Facebook, Sun, Moon, ArrowUpRight, Phone, MessageCircle, Mail } from 'lucide-react';
 import { SOCIAL_LINKS } from './constants';
@@ -43,14 +43,20 @@ function Layout() {
   const [hasPassedHeroCta, setHasPassedHeroCta] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const prevPathnameRef = useRef(location.pathname);
 
   useEffect(() => {
+    let rafPending = false;
     const handleScroll = () => {
-      const y = window.scrollY;
-      setIsScrolled(y > 50);
-      setHasPassedHeroCta(y > 320);
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        const y = window.scrollY;
+        setIsScrolled(y > 50);
+        setHasPassedHeroCta(y > 320);
+      });
     };
-    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -65,8 +71,10 @@ function Layout() {
   const activeNavTone = isContactPage && !isScrolled ? 'text-white' : 'text-zinc-950 dark:text-white';
   const navUnderlineTone = isContactPage && !isScrolled ? 'bg-white' : 'bg-zinc-900 dark:bg-white';
 
-  // Use useEffect to scroll to top on path change
+  // Scroll to top only on actual route transitions (avoids forced reflow on initial mount)
   useEffect(() => {
+    if (prevPathnameRef.current === location.pathname) return;
+    prevPathnameRef.current = location.pathname;
     if ((window as any).lenis) {
       (window as any).lenis.scrollTo(0, { immediate: true });
     } else {
@@ -375,7 +383,7 @@ function Layout() {
       </main>
 
       {!isContactPage && !isMetaAdsPage && (
-        <footer className="bg-white pt-16 pb-8 border-t border-zinc-200">
+        <footer className="cv-section bg-white pt-16 pb-8 border-t border-zinc-200">
           <div className="max-w-6xl mx-auto px-6 md:px-12">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 mb-16">
               <div className="md:col-span-4">
@@ -431,7 +439,7 @@ function Layout() {
 
               <div className="md:col-span-4">
                 <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5">
-                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">Bắt đầu dự án</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-600 dark:text-zinc-400">Bắt đầu dự án</p>
                   <p className="mt-3 text-sm leading-relaxed text-zinc-600">Chia sẻ bài toán để nhận đề xuất hướng triển khai phù hợp.</p>
                   <Link to="/contact" className="group mt-5 flex min-h-11 items-center justify-between rounded-full bg-zinc-950 px-5 text-sm font-semibold text-white transition-colors hover:bg-amber-500 hover:text-zinc-950 dark:bg-white dark:text-zinc-950">
                     <span>Nhận tư vấn</span>
@@ -441,7 +449,7 @@ function Layout() {
               </div>
             </div>
 
-            <div className="pt-8 border-t border-zinc-200 text-xs md:text-sm text-zinc-500 text-center">
+            <div className="pt-8 border-t border-zinc-200 text-xs md:text-sm text-zinc-600 dark:text-zinc-400 text-center">
               © {new Date().getFullYear()} Nguyen Trong Huu
             </div>
           </div>
@@ -491,31 +499,43 @@ function Layout() {
   );
 }
 
-export default function App() {
+function DeferredToaster() {
   const [showToaster, setShowToaster] = useState(false);
 
   useEffect(() => {
-    if (typeof window.requestIdleCallback === 'function') {
-      const handle = window.requestIdleCallback(() => setShowToaster(true), { timeout: 2500 });
-      return () => window.cancelIdleCallback(handle);
-    }
-    const handle = window.setTimeout(() => setShowToaster(true), 2000);
-    return () => window.clearTimeout(handle);
+    const events = ['pointerdown', 'keydown', 'touchstart'] as const;
+    const enable = () => {
+      setShowToaster(true);
+      events.forEach((evt) => window.removeEventListener(evt, enable));
+    };
+    events.forEach((evt) => window.addEventListener(evt, enable, { once: true, passive: true }));
+    return () => {
+      events.forEach((evt) => window.removeEventListener(evt, enable));
+    };
   }, []);
 
+  if (!showToaster) return null;
+
+  return (
+    <Suspense fallback={null}>
+      <LazyToaster
+        position="bottom-right"
+        toastOptions={{
+          className: 'text-sm font-medium rounded-xl border border-zinc-200 shadow-xl shadow-black/5',
+          style: {
+            background: '#fff',
+            color: '#09090b',
+          },
+        }}
+      />
+    </Suspense>
+  );
+}
+
+export default function App() {
   return (
     <Router>
-      {showToaster && (
-        <Suspense fallback={null}>
-          <LazyToaster position="bottom-right" toastOptions={{
-            className: 'text-sm font-medium rounded-xl border border-zinc-200 shadow-xl shadow-black/5',
-            style: {
-              background: '#fff',
-              color: '#09090b',
-            },
-          }} />
-        </Suspense>
-      )}
+      <DeferredToaster />
       <Layout />
     </Router>
   );

@@ -75,30 +75,30 @@ export const FALLBACK_FEATURED_PROJECTS = [
 
 export const FALLBACK_LATEST_POSTS = [
   {
-    id: 19,
-    title: 'Bên Trong Kiến Trúc Worktree X Thế Hệ Mới: Hợp Nhất Quản Trị Dự Án, AI Song Động Cơ, Zalo 2 Chiều & "Bộ Não Số 2" FTS5',
-    slug: "worktree-x-he-thong-dieu-hanh-cong-viec-da-doanh-nghiep",
-    category: "AI Workspace & Architecture",
-    cover_image: "/images/worktree-x-blog-cover.webp",
-    created_at: "2026-12-15T16:30:00.000Z",
-    reading_minutes: 8
-  },
-  {
-    id: 21,
-    title: "Giải Mã Kiến Trúc Chạy AI Agent 24/7 Mà Không 'Đốt' Token: Kết Hợp MausBot, Giao Thức MCP & Hệ Thống Quản Trị Riêng",
-    slug: "kien-truc-mausbot-mcp-van-hanh-ai-agent-24-7-tiet-kiem-token",
-    category: "AI Architecture & MCP",
-    cover_image: "/images/mausbot-halong-blog-cover.webp",
-    created_at: "2026-12-15T00:00:00.000Z",
+    id: 31,
+    title: "Khung Tính Toán ROI, Tổng Chi Phí Sở Hữu (TCO) & Ma Trận Ưu Tiên Dự Án AI Cho Ban Lãnh Đạo Doanh Nghiệp",
+    slug: "khung-tinh-roi-tco-va-lo-trinh-chuyen-doi-ai-doanh-nghiep-2026",
+    category: "AI Strategy & Transformation",
+    cover_image: "/images/ai-pillar-roi-tco-matrix.webp",
+    created_at: "2026-12-19T13:30:00.000Z",
     reading_minutes: 7
   },
   {
-    id: 20,
-    title: "AgentHub: Kiến tạo Không gian Làm việc AI Đa Tác Tử, Kho Tri Thức RAG & Phê Duyệt Tự Động Cho Doanh Nghiệp",
-    slug: "agent-hub-khong-gian-lam-viec-ai-da-tac-tu-cho-doanh-nghiep",
-    category: "AI Agent & SaaS",
-    cover_image: "/images/agenthub-cover.webp",
-    created_at: "2026-10-28T00:00:00.000Z",
-    reading_minutes: 6
+    id: 30,
+    title: "Generative Engine Optimization (GEO) Cho Doanh Nghiệp B2B: Kiến Trúc Giúp Thương Hiệu Được ChatGPT, Perplexity & Google AI Trích Dẫn",
+    slug: "geo-generative-engine-optimization-chien-luoc-thuong-hieu-b2b-tren-ai-search",
+    category: "Technical SEO & GEO",
+    cover_image: "/images/ai-pillar-technical-geo.webp",
+    created_at: "2026-12-19T13:00:00.000Z",
+    reading_minutes: 7
+  },
+  {
+    id: 29,
+    title: "Conversational ERP & CRM Trên Zalo: Biến Nhóm Chat Doanh Nghiệp Thành Giao Diện Điều Hành Dữ Liệu Có Cấu Trúc",
+    slug: "zalo-conversational-erp-crm-bien-nhom-chat-thanh-he-dieu-hanh-doanh-nghiep",
+    category: "Conversational AI & Operations",
+    cover_image: "/images/ai-pillar-zalo-erp.webp",
+    created_at: "2026-12-19T12:30:00.000Z",
+    reading_minutes: 7
   }
 ];

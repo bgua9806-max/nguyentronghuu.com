@@ -92,8 +92,40 @@ if (!llmsTxt.includes('# Nguyễn Trọng Hữu') || !llmsTxt.includes('## Dịc
 }
 
 const llmsFullTxt = await readFile(path.join(DIST_DIR, 'llms-full.txt'), 'utf8');
-if (llmsFullTxt.length < 20000 || !llmsFullTxt.includes('# PHẦN 2: CASE STUDY DỰ ÁN TIÊU BIỂU')) {
-  failures.push('llms-full.txt: corpus is unexpectedly short or missing sections');
+if (llmsFullTxt.length < 150000 || !llmsFullTxt.includes('# PHẦN 2: CASE STUDY DỰ ÁN TIÊU BIỂU')) {
+  failures.push(`llms-full.txt: corpus is unexpectedly short (${llmsFullTxt.length} chars) or missing sections`);
+}
+
+const requiredPillarSlugs = [
+  'kien-truc-enterprise-rag-tieng-viet-hybrid-search-fts5-vector-rbac',
+  'model-context-protocol-mcp-enterprise-kien-truc-tich-hop-erp-crm',
+  'ai-finops-toi-uu-70-90-chi-phi-token-llm-prompt-caching-model-routing',
+  'human-in-the-loop-ai-governance-kiem-soat-rui-ro-agent-tu-tri',
+  'danh-gia-kiem-thu-he-thong-ai-agent-llm-evals-chong-ao-giac',
+  'kien-truc-multi-agent-orchestration-dieu-phoi-da-tac-tu-phong-ban',
+  'ai-document-intelligence-idp-boc-tach-chung-tu-hop-dong-erp',
+  'zalo-conversational-erp-crm-bien-nhom-chat-thanh-he-dieu-hanh-doanh-nghiep',
+  'geo-generative-engine-optimization-chien-luoc-thuong-hieu-b2b-tren-ai-search',
+  'khung-tinh-roi-tco-va-lo-trinh-chuyen-doi-ai-doanh-nghiep-2026',
+];
+
+for (const slug of requiredPillarSlugs) {
+  const pillarPath = path.join(DIST_DIR, 'blog', `${slug}.html`);
+  try {
+    const pillarHtml = await readFile(pillarPath, 'utf8');
+    if (!pillarHtml.includes('"@type":"FAQPage"')) {
+      failures.push(`blog/${slug}.html: Enterprise AI pillar is missing FAQPage JSON-LD schema`);
+    }
+    const rootStart = pillarHtml.indexOf('<div id="root">');
+    const bodyEnd = pillarHtml.lastIndexOf('</body>');
+    const plain = pillarHtml.slice(rootStart, bodyEnd).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const words = plain.split(' ').length;
+    if (words < 900) {
+      failures.push(`blog/${slug}.html: Enterprise AI pillar depth too thin (${words} words < 900)`);
+    }
+  } catch {
+    failures.push(`blog/${slug}.html: missing prerendered Enterprise AI pillar file`);
+  }
 }
 
 if (failures.length) {
