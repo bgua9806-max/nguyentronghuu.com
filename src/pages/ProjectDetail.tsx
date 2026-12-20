@@ -215,6 +215,17 @@ export default function ProjectDetail() {
   );
 
   useEffect(() => {
+    if (isLoading || !project || !window.location.hash) return;
+    const targetId = decodeURIComponent(window.location.hash.slice(1));
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    const timer = window.setTimeout(() => {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [isLoading, project?.slug]);
+
+  useEffect(() => {
     if (!preparedCaseStudy.toc.length) return;
     setActiveHeadingId(preparedCaseStudy.toc[0].id);
 

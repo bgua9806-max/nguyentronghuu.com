@@ -233,6 +233,17 @@ export default function BlogPost() {
   );
 
   useEffect(() => {
+    if (isLoading || !post || !window.location.hash) return;
+    const targetId = decodeURIComponent(window.location.hash.slice(1));
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    const timer = window.setTimeout(() => {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [isLoading, post?.slug]);
+
+  useEffect(() => {
     if (!post) return;
 
     const updateProgress = () => {

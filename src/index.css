@@ -98,8 +98,8 @@
     accent-color: #f59e0b;
     scrollbar-color: #a1a1aa #f4f4f5;
     scroll-behavior: smooth;
-    scroll-padding-top: 5.75rem;
-    scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-top: 6.5rem;
+    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   html.dark {
@@ -210,8 +210,9 @@
     background-color: var(--color-zinc-800) !important;
   }
   
-  .dark nav.bg-\[\#FAFAFA\]\/95 {
-    background-color: rgba(9, 9, 11, 0.95) !important;
+  .dark nav .bg-white\/90 {
+    background-color: rgba(24, 24, 27, 0.9) !important;
+    border-color: rgba(63, 63, 70, 0.4) !important;
   }
 
   .dark footer.bg-white {

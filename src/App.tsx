@@ -62,9 +62,9 @@ function Layout() {
   const phoneLink = SOCIAL_LINKS.find((link) => link.type === 'phone');
   const zaloLink = SOCIAL_LINKS.find((link) => link.name === 'Zalo');
   const showMobileContactBar = hasPassedHeroCta && !isContactPage && !isMetaAdsPage && !isMobileMenuOpen;
-  const navLinkTone = isContactPage ? 'hover:text-white' : 'hover:text-zinc-950 dark:hover:text-white';
-  const activeNavTone = isContactPage ? 'text-white' : 'text-zinc-950 dark:text-white';
-  const navUnderlineTone = isContactPage ? 'bg-amber-400' : 'bg-zinc-900 dark:bg-amber-400';
+  const navLinkTone = isContactPage && !isScrolled ? 'hover:text-white' : 'hover:text-zinc-900 dark:hover:text-white';
+  const activeNavTone = isContactPage && !isScrolled ? 'text-white' : 'text-zinc-950 dark:text-white';
+  const navUnderlineTone = isContactPage && !isScrolled ? 'bg-white' : 'bg-zinc-900 dark:bg-white';
 
   // Scroll to top only on actual route transitions (avoids forced reflow on initial mount)
   useEffect(() => {
@@ -156,9 +156,7 @@ function Layout() {
   useEffect(() => {
     try {
       const root = window.document.documentElement;
-      const useLightNavChrome = theme === 'dark' || isMobileMenuOpen || isContactPage;
-
-  if (isAdminRoute) {
+      if (isAdminRoute) {
         root.classList.remove('dark');
         return;
       }
@@ -198,8 +196,6 @@ function Layout() {
     }
   };
 
-  const useLightNavChrome = theme === 'dark' || isMobileMenuOpen || isContactPage;
-
   if (isAdminRoute) {
     return (
       <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-6 h-6 border-2 border-zinc-300 border-t-zinc-900 rounded-full animate-spin" /></div>}>
@@ -228,25 +224,18 @@ function Layout() {
 
   return (
     <div className={`min-h-screen flex flex-col w-full max-w-full ${!isContactPage && !isMetaAdsPage ? 'pb-24 md:pb-0' : ''}`}>
-      {/* Navigation — Always-shielded edge-to-edge editorial glass bar (zero top/side text peek-through at any scroll offset) */}
+      {/* Navigation — Signature Floating Pill Header */}
       {!isMetaAdsPage && (
         <nav
-          className={`fixed inset-x-0 top-0 z-50 backdrop-blur-xl transition-colors duration-300 ${
-            isMobileMenuOpen
-              ? 'border-b border-transparent bg-transparent'
-              : isContactPage
-                ? isScrolled
-                  ? 'border-b border-zinc-800 bg-zinc-950/95 shadow-lg shadow-black/30'
-                  : 'border-b border-transparent bg-zinc-900/95'
-                : isScrolled
-                  ? 'border-b border-zinc-200/80 dark:border-zinc-800/85 bg-[#FAFAFA]/95 dark:bg-zinc-950/95 shadow-sm shadow-zinc-950/5'
-                  : 'border-b border-transparent bg-[#FAFAFA]/95 dark:bg-zinc-950/95'
+          className={`fixed top-0 w-full z-50 transition-all duration-500 flex justify-center ${
+            isScrolled ? 'pt-4 px-4' : 'pt-6 px-0'
           }`}
-          style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
         >
           <div
-            className={`relative z-50 mx-auto flex w-full max-w-6xl items-center justify-between px-5 sm:px-6 md:px-12 transition-[height] duration-300 ${
-              isScrolled ? 'h-[60px] md:h-16' : 'h-[68px] md:h-20'
+            className={`relative z-50 flex justify-between items-center transition-all duration-500 h-[51px] ${
+              isScrolled && !isMobileMenuOpen
+                ? 'bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-zinc-200/70 dark:border-zinc-700/80 shadow-lg shadow-zinc-950/10 dark:shadow-black/40 rounded-full px-5 sm:px-6 md:px-8 w-full max-w-4xl'
+                : 'w-full max-w-6xl px-5 sm:px-6 md:px-12 bg-transparent'
             }`}
           >
             <Link to="/" className="flex items-center z-50 group h-full py-1">
@@ -258,12 +247,12 @@ function Layout() {
                 decoding="async"
                 className="h-[34px] w-[136px] sm:h-[38px] sm:w-[152px] object-contain transition-transform duration-300 transform group-hover:scale-[1.02] origin-left" 
                 style={{
-                  filter: useLightNavChrome ? 'invert(1) brightness(1.5)' : 'contrast(1.05)',
-                  mixBlendMode: useLightNavChrome ? 'screen' : 'multiply'
+                  filter: theme === 'dark' || isMobileMenuOpen || (isContactPage && !isScrolled) ? 'invert(1) brightness(1.5)' : 'contrast(1.05)',
+                  mixBlendMode: theme === 'dark' || isMobileMenuOpen || (isContactPage && !isScrolled) ? 'screen' : 'multiply'
                 }}
               />
             </Link>
-            <div className={`hidden md:flex items-center gap-6 text-sm font-medium ${isContactPage ? 'text-zinc-300' : 'text-zinc-600 dark:text-zinc-400'}`}>
+            <div className={`hidden md:flex items-center gap-6 text-sm font-medium ${isContactPage && !isScrolled ? 'text-zinc-400' : 'text-zinc-500 dark:text-zinc-400'}`}>
               <Link to="/about" className={`relative group transition-colors py-1 ${navLinkTone} ${location.pathname === '/about' ? activeNavTone : ''}`}>
                 <span>Giới thiệu</span>
                 <span className={`absolute bottom-0 left-0 h-[1.5px] ${navUnderlineTone} transition-all duration-300 ${location.pathname === '/about' ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
@@ -283,10 +272,10 @@ function Layout() {
               <Link
                 to="/contact"
                 className={`group inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 ${
-                  isContactPage
-                    ? 'bg-amber-400 text-zinc-950 hover:bg-white'
-                    : 'bg-zinc-950 text-white shadow-sm hover:bg-amber-500 hover:text-zinc-950 dark:bg-amber-500 dark:text-zinc-950 dark:hover:bg-amber-400'
-                } ${location.pathname === '/contact' ? 'ring-2 ring-amber-400/60 ring-offset-2 ring-offset-zinc-950' : ''}`}
+                  isContactPage && !isScrolled
+                    ? 'bg-white text-zinc-950 hover:bg-amber-400'
+                    : 'bg-zinc-950 text-white shadow-sm hover:bg-amber-500 hover:text-zinc-950 dark:bg-white dark:text-zinc-950 dark:hover:bg-amber-400'
+                } ${location.pathname === '/contact' ? 'ring-2 ring-amber-500 ring-offset-2 ring-offset-transparent' : ''}`}
               >
                 <span>Nhận tư vấn</span>
                 <ArrowUpRight size={14} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -295,9 +284,9 @@ function Layout() {
               <button 
                 onClick={toggleTheme}
                 className={`flex h-9 w-9 items-center justify-center ml-1 rounded-full border transition-colors cursor-pointer ${
-                  isContactPage
+                  isContactPage && !isScrolled
                     ? 'border-white/20 text-amber-300 hover:bg-white/10 hover:text-white'
-                    : 'border-zinc-200/80 dark:border-zinc-700 bg-zinc-100/80 dark:bg-zinc-800/90 text-zinc-700 dark:text-amber-400 hover:text-zinc-950 dark:hover:text-amber-300'
+                    : 'border-zinc-200/80 dark:border-zinc-700 bg-zinc-100/70 dark:bg-zinc-800/90 text-zinc-700 dark:text-amber-400 hover:text-zinc-950 dark:hover:text-amber-300'
                 }`}
                 aria-label={theme === 'dark' ? 'Bật giao diện sáng' : 'Bật giao diện tối'}
                 aria-pressed={theme === 'dark'}
@@ -310,7 +299,7 @@ function Layout() {
               <button 
                 onClick={toggleTheme}
                 className={`flex min-h-11 min-w-11 items-center justify-center rounded-full transition-colors cursor-pointer ${
-                  isMobileMenuOpen || isContactPage ? 'text-amber-300 hover:text-white' : 'text-zinc-700 dark:text-amber-400 hover:text-zinc-950 dark:hover:text-amber-300'
+                  isMobileMenuOpen || (isContactPage && !isScrolled) ? 'text-amber-300 hover:text-white' : 'text-zinc-700 dark:text-amber-400 hover:text-zinc-950 dark:hover:text-amber-300'
                 }`}
                 aria-label={theme === 'dark' ? 'Bật giao diện sáng' : 'Bật giao diện tối'}
                 aria-pressed={theme === 'dark'}
@@ -326,7 +315,7 @@ function Layout() {
                 {isMobileMenuOpen ? (
                    <X size={24} className="text-white" />
                 ) : (
-                   <Menu size={24} className={isContactPage ? 'text-white' : 'text-zinc-900 dark:text-white'} />
+                   <Menu size={24} className={isContactPage && !isScrolled ? 'text-white' : 'text-zinc-900 dark:text-white'} />
                 )}
               </button>
             </div>
@@ -472,23 +461,18 @@ function Layout() {
 
       {showMobileContactBar && (
         <aside
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200/85 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl md:hidden animate-fade-in"
-          style={{
-            paddingTop: '0.5rem',
-            paddingBottom: 'max(0.625rem, env(safe-area-inset-bottom, 0px))',
-            paddingLeft: 'max(0.75rem, env(safe-area-inset-left, 0px))',
-            paddingRight: 'max(0.75rem, env(safe-area-inset-right, 0px))',
-          }}
+          className="fixed inset-x-3 z-40 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 p-2 shadow-2xl shadow-zinc-950/20 dark:shadow-black/50 backdrop-blur-xl md:hidden animate-fade-in"
+          style={{ bottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
           aria-label="Liên hệ nhanh"
         >
-          <div className="mx-auto grid max-w-lg grid-cols-[0.8fr_0.8fr_1.4fr] items-stretch gap-1.5">
+          <div className="grid grid-cols-[0.8fr_0.8fr_1.4fr] items-stretch gap-1">
             {phoneLink && (
               <a
                 href={phoneLink.url}
-                className="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 aria-label={`Gọi ${phoneLink.name}`}
               >
-                <Phone size={17} strokeWidth={1.8} />
+                <Phone size={18} strokeWidth={1.8} />
                 <span>Gọi điện</span>
               </a>
             )}
@@ -497,16 +481,16 @@ function Layout() {
                 href={zaloLink.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 aria-label="Nhắn tin qua Zalo"
               >
-                <MessageCircle size={17} strokeWidth={1.8} />
+                <MessageCircle size={18} strokeWidth={1.8} />
                 <span>Zalo</span>
               </a>
             )}
             <Link
               to="/contact"
-              className="group flex min-h-11 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-3 text-xs font-semibold text-white transition-colors hover:bg-amber-500 hover:text-zinc-950 dark:bg-amber-500 dark:text-zinc-950 dark:hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              className="group flex min-h-12 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-3 text-xs font-semibold text-white transition-colors hover:bg-amber-500 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:bg-white dark:text-zinc-950 dark:hover:bg-amber-400"
             >
               <span>Nhận tư vấn</span>
               <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
