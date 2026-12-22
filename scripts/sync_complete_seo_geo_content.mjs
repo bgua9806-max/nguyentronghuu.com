@@ -194,8 +194,16 @@ async function syncSupabase() {
 
 async function updateLocalDataTs() {
   const dataPath = path.resolve('src/data.ts');
-  const dataModuleUrl = new URL(`file:///${dataPath.replace(/\\/g, '/')}?t=${Date.now()}`);
-  const mod = await import(dataModuleUrl.href);
+  const rawSrc = fs.readFileSync(dataPath, 'utf8');
+  const blogMatch = rawSrc.match(/export const BLOG_POSTS = (\[[\s\S]*?\]);\s*export const PROJECTS_DATA =/);
+  const projMatch = rawSrc.match(/export const PROJECTS_DATA = (\[[\s\S]*?\]);\s*const POSTS_BY_SLUG =/);
+  if (!blogMatch || !projMatch) {
+    throw new Error('Could not parse BLOG_POSTS / PROJECTS_DATA arrays from src/data.ts');
+  }
+  const mod = {
+    BLOG_POSTS: JSON.parse(blogMatch[1]),
+    PROJECTS_DATA: JSON.parse(projMatch[1]),
+  };
 
   const enrichedPostsBySlug = new Map(ENRICHED_POSTS.map((p) => [p.slug, p]));
   const enrichedPostsById = new Map(ENRICHED_POSTS.map((p) => [p.id, p]));

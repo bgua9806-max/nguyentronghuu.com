@@ -83,30 +83,30 @@ export const FALLBACK_FEATURED_PROJECTS = [
 
 export const FALLBACK_LATEST_POSTS = [
   {
-    id: 31,
-    title: "Khung Tính Toán ROI, Tổng Chi Phí Sở Hữu (TCO) & Ma Trận Ưu Tiên Dự Án AI Cho Ban Lãnh Đạo Doanh Nghiệp",
-    slug: "khung-tinh-roi-tco-va-lo-trinh-chuyen-doi-ai-doanh-nghiep-2026",
-    category: "AI Strategy & Transformation",
-    cover_image: "/images/ai-pillar-roi-tco-matrix.webp",
-    created_at: "2026-12-19T13:30:00.000Z",
-    reading_minutes: 7
+    id: 35,
+    title: "Điều Hành Doanh Nghiệp Toàn Diện Ngay Trên Zalo Với Worktree X: Khi Nhóm Chat Trở Thành Bàn Điều Khiển Hệ Thống Quản Trị",
+    slug: "dieu-hanh-doanh-nghiep-toan-dien-tren-zalo-voi-worktree-x",
+    category: "Worktree X & Zalo Operations",
+    cover_image: "/images/worktree-blog-zalo-command-center.webp",
+    created_at: "2026-12-22T14:30:00.000Z",
+    reading_minutes: 9
   },
   {
-    id: 30,
-    title: "Generative Engine Optimization (GEO) Cho Doanh Nghiệp B2B: Kiến Trúc Giúp Thương Hiệu Được ChatGPT, Perplexity & Google AI Trích Dẫn",
-    slug: "geo-generative-engine-optimization-chien-luoc-thuong-hieu-b2b-tren-ai-search",
-    category: "Technical SEO & GEO",
-    cover_image: "/images/ai-pillar-technical-geo.webp",
-    created_at: "2026-12-19T13:00:00.000Z",
-    reading_minutes: 7
+    id: 34,
+    title: "Tự Động Hóa Báo Cáo Word, Excel, Slide 16:9 & Cấp Phòng Google Meet Dưới 15ms Ngay Trong Nhóm Zalo Cùng Worktree X",
+    slug: "tu-dong-hoa-bao-cao-dieu-hanh-word-excel-slide-lich-hop-google-meet-tren-zalo-worktree-x",
+    category: "Worktree X & Executive Automation",
+    cover_image: "/images/worktree-blog-reports-schedules-meet.webp",
+    created_at: "2026-12-22T13:00:00.000Z",
+    reading_minutes: 8
   },
   {
-    id: 29,
-    title: "Conversational ERP & CRM Trên Zalo: Biến Nhóm Chat Doanh Nghiệp Thành Giao Diện Điều Hành Dữ Liệu Có Cấu Trúc",
-    slug: "zalo-conversational-erp-crm-bien-nhom-chat-thanh-he-dieu-hanh-doanh-nghiep",
-    category: "Conversational AI & Operations",
-    cover_image: "/images/ai-pillar-zalo-erp.webp",
-    created_at: "2026-12-19T12:30:00.000Z",
-    reading_minutes: 7
+    id: 33,
+    title: "Quản Trị Đa Nhóm Zalo, Tường Lửa Phân Quyền 5 Cấp & Đồng Bộ Kép Hồ Sơ Khách Hàng Trên Worktree X",
+    slug: "quan-tri-phan-quyen-bao-mat-nhom-zalo-danh-ba-khach-hang-sandbox-worktree-x",
+    category: "Worktree X & Governance Security",
+    cover_image: "/images/worktree-blog-zalo-governance-crm.webp",
+    created_at: "2026-12-22T11:30:00.000Z",
+    reading_minutes: 8
   }
 ];

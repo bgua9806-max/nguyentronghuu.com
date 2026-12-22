@@ -14,7 +14,7 @@ const BLOG_FILTERS: { id: BlogFilterId; label: string }[] = [
   { id: 'agent_mcp', label: 'Multi-Agent & MCP' },
   { id: 'rag_data', label: 'Enterprise RAG & IDP' },
   { id: 'finops_gov', label: 'FinOps, Evals & Bảo mật' },
-  { id: 'ops_erp', label: 'Vận hành, CRM & Zalo' },
+  { id: 'ops_erp', label: 'Worktree X, Zalo & CRM' },
   { id: 'growth_geo', label: 'SEO, GEO & Growth' },
 ];
 
@@ -29,7 +29,7 @@ function matchesBlogFilter(post: any, filter: BlogFilterId): boolean {
     case 'finops_gov':
       return /finops|token|cache|hitl|governance|bảo mật|security|evals|kiểm thử|roi|tco|sai lầm/.test(haystack);
     case 'ops_erp':
-      return /zalo|erp|crm|worktree|sheets|sales|chăm sóc khách hàng|f&b|90 ngày|nhân sự/.test(haystack);
+      return /zalo|erp|crm|worktree|google meet|sheets|sales|chăm sóc khách hàng|f&b|90 ngày|nhân sự/.test(haystack);
     case 'growth_geo':
       return /seo|geo|marketing|ads|meta|tiktok|google|tăng trưởng|content|thương hiệu|chuyển đổi|ui\/ux/.test(haystack);
     default:

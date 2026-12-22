@@ -3,8 +3,10 @@ import { ENRICHED_POSTS_PART1 } from './enriched_posts_part1.mjs';
 import { ENRICHED_POSTS_PART2 } from './enriched_posts_part2.mjs';
 import { ENTERPRISE_AI_PILLARS_PART1 } from './enterprise_ai_pillars_part1.mjs';
 import { ENTERPRISE_AI_PILLARS_PART2 } from './enterprise_ai_pillars_part2.mjs';
+import { WORKTREE_ZALO_BLOG_SERIES } from './worktree_zalo_blog_series.mjs';
 
 export const ENTERPRISE_AI_PILLARS = [
+  ...WORKTREE_ZALO_BLOG_SERIES,
   ...ENTERPRISE_AI_PILLARS_PART1,
   ...ENTERPRISE_AI_PILLARS_PART2,
 ];
